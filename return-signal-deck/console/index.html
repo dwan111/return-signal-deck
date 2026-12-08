@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Return Signal · Remote Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15162A;--ink2:#4A4B5E;--ink3:#8A8B9A;--line:#E3E5EC;--bg:#F4F5F8;--pearl:#E6E8EE;--chart:#C8FF72;--greenD:#3E7C3A;--greenL:#ECFFD0;--ember:#E8833A}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,-apple-system,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+#app{display:grid;grid-template-columns:260px 1fr 330px;height:100vh;transition:grid-template-columns .3s}
+#app.nopanel{grid-template-columns:260px 1fr 0}#app.focus{grid-template-columns:0 1fr 0}
+aside{background:#fff;border-right:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column}
+#loopP{border-left:1px solid var(--line);border-right:0}
+.brand{padding:18px 18px 10px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
+.brand i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FFF7ED,#AD9CFF 55%,#855FFF)}
+.sub{font:500 10.5px "Geist Mono",monospace;letter-spacing:.07em;color:var(--ink3);text-transform:uppercase;padding:12px 18px 6px}
+.truck{display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid #F0F1F5;cursor:default}
+.truck.on{background:#F4F2FF}.truck b{font-weight:600;font-size:13px}.truck small{display:block;color:var(--ink3);font-size:11.5px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.truck .tag{margin-left:auto;font:500 10px "Geist Mono";padding:3px 7px;border-radius:999px;background:var(--pearl);color:var(--ink2)}
+.truck .tag.ask{background:#855FFF;color:#fff}
+#main{position:relative;background:#0c0d12;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;border-radius:18px}
+#cam,#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+svg.layer{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none}
+.fade{transition:opacity .6s ease}.off{opacity:0!important}
+/* aura */
+#aura{position:absolute;inset:0;border-radius:18px;pointer-events:none;transition:opacity .8s;will-change:background}
+#ctrl{position:absolute;inset:8px;border-radius:24px;border:3px solid var(--chart);box-shadow:0 0 14px var(--chart),inset 0 0 14px rgba(200,255,114,.6);pointer-events:none}
+/* island */
+#island{position:absolute;left:50%;top:32px;transform:translateX(-50%);width:560px;border-radius:40px;color:#fff;overflow:hidden;transition:all .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 14px 36px -10px rgba(40,30,90,.45)}
+#island.compact{width:250px;border-radius:24px}
+#island .bg{position:absolute;inset:0;transition:background .8s}
+#island .in{position:relative;padding:22px 28px 18px}
+#island.compact .in{padding:8px 16px 8px 8px;display:flex;align-items:center;gap:10px}
+#island h1{margin:0;font-size:22px;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+#island h1 span{font-variant-numeric:tabular-nums}
+#island p{margin:4px 0 0;font-size:15px;opacity:.88}
+#island .note{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:6px 14px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:15px;backdrop-filter:blur(18px)}
+.track{position:relative;height:28px;margin-top:14px}
+.track .base{position:absolute;left:0;right:0;top:13px;height:2px;background-image:linear-gradient(90deg,rgba(255,255,255,.45) 50%,transparent 0);background-size:14px 2px}
+.track .done{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:#fff;transition:width .8s}
+.track .base{top:11px!important;height:6px!important;background:radial-gradient(circle,rgba(255,255,255,.62) 1.7px,transparent 2.2px) 0 0/13px 6px repeat-x!important}
+.track .wp{width:9px!important;height:9px!important;top:9.5px!important}
+.track .marker::before{content:"";position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);pointer-events:none}
+#island.flat .track{display:none}
+.track .wp{position:absolute;top:9px;width:10px;height:10px;border-radius:50%;background:#fff;transform:translateX(-50%)}
+.track .marker{position:absolute;top:0;width:28px;height:28px;transform:translateX(-50%);border-radius:50%;box-shadow:0 0 0 2.5px #fff;transition:left .8s}
+.orb{border-radius:50%;position:relative;overflow:hidden}
+.orb::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,var(--o1),var(--o2),var(--o3),var(--o2),var(--o1));filter:blur(6px);animation:spin 6s linear infinite}
+.orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.85),transparent 45%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,255,255,.9);animation:breath10 10s ease-in-out infinite}
+@keyframes breath10{0%,100%{transform:scale(.85);opacity:.5}50%{transform:scale(1.25);opacity:1}}
+#halo{position:absolute;left:50%;top:-80px;width:860px;height:420px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(230,232,238,.3) 60%,transparent);animation:halo 10s ease-in-out infinite;pointer-events:none}
+@keyframes halo{0%,100%{opacity:.35;transform:translateX(-50%) scale(.9)}50%{opacity:1;transform:translateX(-50%) scale(1.08)}}
+/* tags */
+.mtag{position:absolute;font:500 12.5px "Geist Mono";letter-spacing:.04em;background:#fff;color:var(--ink);padding:4px 9px;border-radius:7px;border:1.5px solid var(--ink);white-space:nowrap}
+#stopTag{border-color:transparent}
+.mtag.haz{background:var(--ember);color:#fff}
+/* options */
+#rail{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px}
+.opt{position:relative;height:68px;width:360px;border:0;border-radius:0 34px 34px 0;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);font:500 19px Inter;color:var(--ink2);text-align:right;padding:0 56px 0 24px;cursor:pointer;transition:background .12s,box-shadow .12s,color .12s;user-select:none;will-change:width,height}
+.opt:hover{background:#fff}
+.opt.sel{background:#fff;color:var(--ink);box-shadow:0 8px 20px -6px rgba(21,22,42,.25)}
+.opt.sel::after{content:"";position:absolute;right:28px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:rgba(21,22,42,.55)}
+.opt.conf{background:var(--greenL);color:var(--ink);box-shadow:0 0 0 3px var(--chart),0 0 22px rgba(200,255,114,.9)}
+.opt.conf::after{background:var(--greenD)}
+.opt.dis{background:rgba(230,232,238,.85);color:#A3A5B2;cursor:default}
+.opt.dim{background:rgba(230,232,238,.85);color:#8A8B9A}
+.opt svg{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);pointer-events:none;overflow:visible}
+.opt svg path{fill:none;stroke:var(--chart);stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--chart))}
+.pick{position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);font:500 13px Inter;background:var(--pearl);border:1px solid #fff;color:var(--ink2);padding:5px 12px;border-radius:14px;white-space:nowrap}
+/* chips */
+#chips{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+.chip{height:44px;display:flex;align-items:center;gap:10px;padding:0 18px;border-radius:22px;background:rgba(255,255,255,.9);color:var(--ink);font:500 14px "Geist Mono";letter-spacing:.02em;backdrop-filter:blur(16px);box-shadow:0 8px 20px -6px rgba(21,22,42,.25);white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip .d{color:var(--ink3)}
+.chip svg{display:block}
+/* menu panel (truck detail) */
+#menu{position:absolute;left:1460px;top:56px;width:478px;height:973px;background:rgba(243,242,247,.97);border-radius:32px 0 0 32px;box-shadow:-24px 30px 60px -24px rgba(21,22,42,.4);padding:14px 18px 14px 16px;display:flex;flex-direction:column;gap:10px;color:var(--ink);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#menu.off{transform:translateX(105%);opacity:0;pointer-events:none}
+#menu .hd{display:flex;align-items:center;gap:12px;padding:8px 6px 6px 14px}
+#menu .hd b{font-size:20px;font-weight:600;display:block}#menu .hd small{color:var(--ink3);font-size:13.5px}
+.cbtn{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:16px;background:transparent;cursor:pointer;color:var(--ink);flex:none}
+.mcard{border-radius:24px;padding:16px 18px}
+.mpill{display:inline-block;font:500 11.5px "Geist Mono";letter-spacing:.05em;border:1.5px solid var(--ink);border-radius:999px;padding:2px 9px}
+.mtop{display:flex;align-items:center;justify-content:space-between}
+.eta{font-size:66px;font-weight:300;letter-spacing:-.02em;line-height:1;margin:16px 0 10px}.eta small{font-size:16px;color:var(--ink2);margin-left:8px;letter-spacing:0}
+.mtrack{position:relative;height:28px;margin-top:12px}
+.mtrack .rest{position:absolute;left:0;right:-30px;top:11px;height:6px;background:radial-gradient(circle,#B9C4C1 2px,transparent 2.6px) 0 0/16px 6px repeat-x}
+.mtrack .dn{position:absolute;left:0;top:12px;height:4px;width:45%;background:var(--ink);border-radius:2px}
+.mtrack .st{position:absolute;left:-2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.mtrack .mk{position:absolute;left:45%;top:0;transform:translateX(-50%);border-radius:50%;box-shadow:0 0 0 2.5px var(--ink)}
+.mtrack .wpt{position:absolute;left:78%;top:8px;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;transform:translateX(-50%)}
+.mlist{background:#fff;border-radius:24px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:14px;padding:0 18px;height:56px;border-top:1px solid #EEF0F4;cursor:pointer;font-size:15px;font-weight:500}
+.mrow:first-child{border-top:0}.mrow .ic{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.mrow .v{margin-left:auto;color:var(--ink3);font-weight:400;font-size:14px}.mrow .chev{transition:transform .25s;color:var(--ink)}
+.mrow.open .chev{transform:rotate(180deg)}
+.msub{display:none;padding:2px 18px 10px 64px;font-size:14px;color:var(--ink2)}.msub.open{display:block}
+.msub div{display:flex;justify-content:space-between;padding:5px 0}.msub span:last-child{color:var(--ink3)}
+.shift{display:flex;justify-content:space-between;align-items:flex-end;height:96px;margin:14px 4px 6px}
+.shift .col{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 11px "Geist Mono";color:var(--ink3)}
+.shift .col i{width:12px;height:16px;border-radius:6px;display:block}
+.mstat{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;padding:10px 0 8px}.mstat b{font-size:19px;font-weight:600}
+.mbar{height:5px;border-radius:3px;background:#CDC4F7;margin-bottom:12px}.mbar i{display:block;height:100%;width:78%;background:var(--ink);border-radius:3px}
+.mseg{display:flex;background:#fff;border-radius:999px;padding:4px;margin-top:10px}
+.mseg span{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink)}.mseg span.on{background:var(--ink);color:#fff}
+.mfoot{display:flex;align-items:center;gap:10px;padding:4px 6px;color:var(--ink3);font-size:14px}.mfoot b{background:var(--ink);color:#fff;font:600 11px "Geist Mono";padding:5px 9px;border-radius:999px}
+#mtab{position:absolute;right:0;top:486px;width:34px;height:44px;border-radius:14px 0 0 14px;background:rgba(21,22,42,.55);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:opacity .3s}
+#mtab i{width:13px;height:2px;border-radius:1px;background:#fff}
+#mtab.off{opacity:0;pointer-events:none}
+/* overlays */
+#cal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(244,245,248,.55);backdrop-filter:blur(8px);transition:opacity .6s}
+.card{background:#fff;border-radius:28px;padding:36px 44px;box-shadow:0 30px 60px -20px rgba(21,22,42,.35);text-align:center;width:620px}
+.card h2{margin:14px 0 6px;font-size:30px}.card p{color:var(--ink2);margin:0;font-size:17px}
+.pring{width:120px;height:120px;margin:0 auto}
+.toast{position:absolute;left:50%;top:250px;transform:translateX(-50%);background:rgba(21,22,42,.85);color:#fff;font:500 15px "Geist Mono";padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+/* loop panel */
+#loopP .blk{padding:12px 18px;border-top:1px solid #F0F1F5}
+#loopP h4{margin:0 0 8px;font:600 11px "Geist Mono";letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}
+.eq{font:500 15px "Geist Mono";display:flex;justify-content:space-between;align-items:baseline;margin:6px 0}
+.eq small{color:var(--ink3);font-size:11px}
+.zbar{height:6px;border-radius:3px;background:#EEF0F4;position:relative;margin:2px 0 8px}
+.zbar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#855FFF}
+.zbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--ink3)}
+.bands{display:flex;gap:10px;align-items:flex-end;height:70px}
+.bands div{flex:1;text-align:center;font:500 11px "Geist Mono";color:var(--ink3)}
+.bands b{display:block;margin:0 auto 4px;width:22px;border-radius:5px;background:#AD9CFF;transition:height .4s}
+.state{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+.seg{display:flex;background:#EEF0F4;border-radius:999px;padding:3px;margin-top:8px}
+.seg span{flex:1;text-align:center;padding:5px 0;border-radius:999px;font-size:12px;color:var(--ink2)}
+.seg span.on{background:var(--ink);color:#fff}
+.votes{display:flex;gap:6px;margin-top:4px}.votes i{width:18px;height:6px;border-radius:3px;background:#E3E5EC}.votes i.on{background:#855FFF}
+.keys{padding:12px 18px;color:var(--ink3);font:500 11px "Geist Mono";line-height:1.8;margin-top:auto;border-top:1px solid #F0F1F5}
+</style></head><body>
+<div id="app" class="focus">
+<aside id="fleet">
+ <div class="brand"><i></i>Return Signal · Ops</div>
+ <div class="sub">Fleet · 8 trucks · Marcus on shift</div>
+ <div id="trucks"></div>
+ <div class="sub" style="margin-top:8px">Request queue</div>
+ <div id="queue" style="padding:4px 18px;color:var(--ink2);font-size:13px">No open requests</div>
+ <div class="keys">↑↓ choose · click or Enter · <b>hold</b> 2 s to send<br>W go to options · Backspace back · H hazard · I incident<br>M truck details · L loop panel · P fleet · F full screen · Esc reset<br>1 2 3 0 force headset · 9 headset decides</div>
+</aside>
+<main id="main">
+ <div id="stage">
+  <video id="vid" muted playsinline preload="auto" style="display:none"></video>
+  <img id="cam" src="../assets/stop.jpg">
+  <svg class="layer fade" id="wash" viewBox="0 0 1920 1080"><defs>
+   <filter id="feather"><feGaussianBlur stdDeviation="22"/></filter>
+   <radialGradient id="wg" cx="54%" cy="62%" r="75%"><stop offset="0" stop-color="#F8F9FB" stop-opacity=".05"/><stop offset=".5" stop-color="#F8F9FB" stop-opacity=".3"/><stop offset=".85" stop-color="#F8F9FB" stop-opacity=".62"/><stop offset="1" stop-color="#F8F9FB" stop-opacity=".75"/></radialGradient>
+   <mask id="wm"><rect width="1920" height="1080" fill="#fff"/><g filter="url(#feather)" fill="#000">
+    <polygon id="corrHole" points="290,1080 930,305 1010,305 1238,398 1622,818 1700,1080"/>
+    <polygon id="hullHole" points="1222,298 1402,298 1406,472 1408,604 1504,688 1622,806 1614,818 1494,818 1404,700 1326,612 1276,554 1240,516 1198,468 1168,432 1222,460"/>
+    <rect id="barHole" x="596" y="452" width="96" height="100" rx="12"/><rect id="hazHole" x="560" y="640" width="300" height="170" rx="16" opacity="0"/></g></mask></defs>
+   <rect width="1920" height="1080" fill="url(#wg)" mask="url(#wm)"/></svg>
+  <svg class="layer fade" id="path" viewBox="0 0 1920 1080"><g id="pathG"></g></svg>
+  <svg class="layer fade" id="marks" viewBox="0 0 1920 1080">
+   <path id="contour" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(0,0,0,.4))"/>
+   <rect id="barRect" x="596" y="452" width="96" height="100" rx="12" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 6"/>
+   <rect id="hazRect" x="560" y="640" width="300" height="170" rx="16" fill="none" stroke="#E8833A" stroke-width="3" stroke-dasharray="10 7" opacity="0"/>
+  </svg>
+  <div id="tags" class="fade"><div class="mtag" id="tagBlk" style="left:1222px;top:266px">BLOCKAGE · VAN + CONE TAPER · 32 m</div><div class="mtag" id="tagBar" style="left:596px;top:420px">BARRIER · NOT ON MAP · 21 m</div><div class="mtag" id="stopTag" style="left:880px;top:532px;background:rgba(21,22,42,.85);color:#fff">STOP · 18 m</div><div class="mtag haz off" id="hazTag" style="left:560px;top:606px">CAR MERGING · LEFT · 14 m</div></div>
+  <div id="aura"></div><div id="ctrl" class="fade off"></div>
+  <div id="halo" class="off"></div>
+  <div id="island" class="compact"><div class="bg"></div><div class="in" id="islIn"></div></div>
+  <div id="rail" class="fade off"></div>
+  <div id="chips"><div class="chip"><svg width="22" height="18" viewBox="0 0 22 18"><path d="M1 4 L7.5 9 L1 14Z" fill="#8A8B9A"/><path d="M21 4 L14.5 9 L21 14Z" fill="#8A8B9A"/><rect x="9" y="1" width="4" height="16" rx="2" fill="#B9BAC4"/><rect x="9" y="1" width="4" height="7" rx="2" fill="#15162A"/></svg>FRONT<span class="d">· 0.3 s</span></div></div>
+  <div id="mtab" class="off" title="Truck details (M)"><i></i><i></i><i></i></div>
+  <div id="menu" class="off"></div>
+  <div class="toast" id="toast"></div>
+  <div id="cal"><div class="card"><svg class="pring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#EEF0F4" stroke-width="8"/><circle id="calArc" cx="60" cy="60" r="52" fill="none" stroke="#855FFF" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 60 60)"/></svg>
+   <h2 id="calH">Connecting to the headset…</h2><p id="calP">Start the loop in Terminal: python3 -m rs_loop --player</p></div></div>
+ </div>
+</main>
+<aside id="loopP">
+ <div class="brand" style="font-size:14px">Biocybernetic loop<span class="mono" style="margin-left:auto;font-size:10.5px;color:var(--ink3)">NASA · Pope 1995</span></div>
+ <div class="blk"><h4>1 · Sense · Muse 2 band power</h4><div class="bands" id="bands"></div><div id="contact" style="font-size:12px;color:var(--ink3);margin-top:6px"></div></div>
+ <div class="blk"><h4>2 · Analyze · vs your baseline</h4>
+  <div class="eq"><span>E = β / (α + θ)</span><span id="vE">–</span></div><small style="color:var(--ink3);font-size:11px">engagement</small><div class="zbar"><i id="bE"></i></div>
+  <div class="eq"><span>D = (θ + α) / β</span><span id="vD">–</span></div><small style="color:var(--ink3);font-size:11px">drowsiness · alertness drop</small><div class="zbar"><i id="bD"></i></div>
+  <div class="eq"><span>W = log θ<sub>frontal</sub></span><span id="vW">–</span></div><small style="color:var(--ink3);font-size:11px">workload (only if α not up)</small><div class="zbar"><i id="bW"></i></div>
+  <div style="font-size:12px;color:var(--ink2);margin-top:6px">Votes · low alertness <span class="votes" id="vl"></span> overload <span class="votes" id="vo"></span><span style="color:var(--ink3)">2 must agree</span></div>
+ </div>
+ <div class="blk"><h4>3 · Adapt · how Marcus is asked</h4>
+  <div class="state"><span class="dot" id="sDot"></span><span id="sWord">–</span></div>
+  <div id="sDo" style="color:var(--ink2);font-size:13px;margin-top:4px"></div>
+  <div class="seg" id="lvl"><span>Hands-on</span><span>Shared</span><span>Assisted</span></div>
+  <div style="color:var(--ink3);font-size:11.5px;margin-top:8px">Never changes the truck’s mood. Marcus’s answer decides.</div>
+ </div>
+</aside>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const MOOD={steady:['#118F84','#93FFD2','#E8FFF2',8],hesitant:['#855FFF','#AD9CFF','#FFF7ED',4],anxious:['#E90075','#FF5EA8','#FFD9E8',1],nosignal:['#8A8892','#B4B2B9','#DAD9DD',0]};
+const WORD={ready:'Ready',low_alert:'Low alertness',overloaded:'Overloaded',no_signal:'No headset signal'};
+const DO={ready:'Plain check-in. Auto-continues after 3 s of steady readiness.',low_alert:'“Take one slow breath first.” Breath halo, 10 s pace.',overloaded:'Assist up: co-pilot opens the most relevant camera.',no_signal:'Treated as unknown: waits for Marcus to press OK.'};
+const SC={ready:'#40C7A5',low_alert:'#AD9CFF',overloaded:'#FFBE74',no_signal:'#8A8892'};
+let L={phase:'connecting',state:'no_signal',level:2},forced=null,ph='calib',sel=-1,hold=0,holdRAF=null,readySince=null,choice=null,timers=[];
+const OPTS=['Move left, then stop','Keep holding','Stop here, wait for the worker'];
+const RES=['Moving left','Holding safely','Stopped · waiting for the worker'];
+const st=()=>forced||L.state;
+/* layout */
+function fit(){const m=$('main'),s=Math.min(m.clientWidth/1920,m.clientHeight/1080);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);new ResizeObserver(fit).observe($('main'));
+/* fleet */
+const FLEET=[['RS-038','Fontana → Ontario','steady'],['RS-041','I-10 E · 54 mph','steady'],['RS-042','Roadworks · underpass','x'],['RS-044','Yard · charging','steady'],['RS-045','I-15 N · 61 mph','steady'],['RS-047','Colton · 38 mph','steady'],['RS-049','Port · loading','steady'],['RS-050','I-210 W · 58 mph','steady']];
+function fleet(){const m42=moodNow();$('trucks').innerHTML=FLEET.map(([id,where,m])=>{const mm=m==='x'?m42:m,c=MOOD[mm];const ask=id==='RS-042'&&!['trip','calib','resolved'].includes(ph);
+ return `<div class="truck ${id==='RS-042'?'on':''}"><span class="dot" style="background:radial-gradient(circle at 50% 30%,${c[2]},${c[1]} 55%,${c[0]})"></span><div><b>${id}</b><small>${id==='RS-042'?islandSub():where}</small></div><span class="tag ${ask?'ask':''}">${ask?'NEEDS YOU':mm==='steady'?'DRIVING':'HOLD'}</span></div>`}).join('');
+ $('queue').textContent=['trip','calib','resolved'].includes(ph)?'No open requests':'RW-042-01 · roadworks clearance · 1 of 1';}
+/* mood + aura */
+function moodNow(){if(window.__mood)return window.__mood;if(ph==='hazard')return 'anxious';if(['trip','resolved','calib'].includes(ph))return 'steady';return 'hesitant';}
+function aura(){const m=moodNow(),[D,M,Li,per]=MOOD[m];const a=$('aura');a.style.setProperty('--per',(per||4)+'s');
+ const g=(x,y,w,h,k=1)=>`radial-gradient(${w}% ${h}% at ${x}% ${y}%, ${Li}${hx(.95*k)} 0%, ${M}${hx(.8*k)} 22%, ${D}${hx(.32*k)} 55%, transparent 100%)`;
+  a.style.boxShadow=`inset 0 0 0 1.5px ${Li}e6`;a.style.opacity=$('ctrl').classList.contains('off')?1:0;}
+/* living aura: each glow breathes on its own, uneven rhythm (sum of slow sines, random phase) */
+const BLOBS=[[12,102,40,18,1],[36,102,30,12,1],[56,102,44,20,1],[77,102,30,13,1],[92,102,40,18,1],[-1,82,6,34,1],[101,82,6,34,1],[-1,45,4,30,.8],[101,45,4,30,.8],[20,-1,40,5,.6],[50,-1,46,4,.55],[84,-1,40,5,.6]]
+ .map(b=>({b,p:[0,1,2].map(()=>Math.random()*6.283),f:[.55+Math.random()*.8,.35+Math.random()*.9,.8+Math.random()*1.1]}));
+let aT0=performance.now(),aLast=0;
+function auraTick(now){requestAnimationFrame(auraTick);if(window.__paused)return;if(now-aLast<33)return;aLast=now;
+ const [D,M,Li,per]=MOOD[moodNow()];const P=Math.max(per||12,1.8),t=(now-aT0)/1000*2*Math.PI/P;
+ const g=(x,y,w,h,k)=>`radial-gradient(${w.toFixed(1)}% ${h.toFixed(1)}% at ${x.toFixed(1)}% ${y}%, ${Li}${hx(.95*k)} 0%, ${M}${hx(.8*k)} 22%, ${D}${hx(.32*k)} 55%, transparent 100%)`;
+ $('aura').style.background=BLOBS.map(({b:[x,y,w,h,k],p,f})=>{
+  const n1=.6*Math.sin(t*f[0]+p[0])+.4*Math.sin(t*f[1]*1.7+p[1]), n2=Math.sin(t*f[2]*.8+p[2]);
+  const along=(y>100||y<0)?3.5*Math.sin(t*f[1]*.5+p[2]):0, up=(x<0||x>100)?4*Math.sin(t*f[0]*.6+p[1]):0;
+  return g(x+along,y+up,w*(1+.22*n2),h*(1+.38*n1),k*(.58+.42*n1));}).join(',');}
+requestAnimationFrame(auraTick);
+const hx=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
+/* island */
+function islandSub(){return {trip:'Driving · leg 2 of 3',arrive:'cone taper ahead',propose:'Waiting for you',holding:'Waiting for you',checking:'Truck is checking your guidance',resolved:RES[choice??0],hazard:'Stopped · new hazard',handoff:'Sending to Priya'}[ph]||'';}
+function orbHTML(m,size){const c=MOOD[m];return `<div class="orb" style="width:${size}px;height:${size}px;--o1:${c[0]};--o2:${c[1]};--o3:${c[2]}"></div>`}
+function island(){const m=moodNow(),[D,M,Li]=MOOD[m],isl=$('island'),inn=$('islIn');
+ isl.querySelector('.bg').style.background=`radial-gradient(70% 90% at 15% 0%, ${M}cc, transparent 60%), radial-gradient(60% 80% at 95% 0%, ${Li}55, transparent 60%), linear-gradient(180deg, ${mix(D,.24)}, ${mix(D,.62)})`;
+ const compact=ph==='trip'||ph==='calib';isl.classList.toggle('compact',compact);isl.classList.toggle('flat',ph==='hazard');
+ if(compact){inn.innerHTML=`${orbHTML('steady',30)}<span class="mono" style="font-size:13px">RS-042</span><span style="margin-left:auto;opacity:.85;font-size:13px">Steady</span>`;return;}
+ let title='',fact='',sub='RS-042 · '+islandSub(),note='',step=2;
+ if(ph==='arrive'){title='Ready to review?';fact=clock();step=1;const s=st();
+  if(s==='ready'){const left=readySince?Math.max(0,3-(Date.now()-readySince)/1000):3;note=`<span class="mono">Opening in ${Math.ceil(left)}</span> · Backspace if not ready`;}
+  else if(s==='low_alert')note='Take one slow breath first.';
+  else if(s==='overloaded')note='Co-pilot opened the left camera for you.';
+  else note='Headset not reading · press OK when you’re ready.';}
+ if(ph==='propose'){title='Blockage identified';fact=clock();sub='RS-042 · waiting for you';}
+ if(ph==='holding'){title='Holding · waiting for you';fact=clock();sub='RS-042 · waiting for you';}
+ if(ph==='checking'){title='Checking your guidance';fact='…';step=3;sub='RS-042 · nothing moves until the truck accepts';}
+ if(ph==='resolved'){title=RES[choice];fact=choice===0?'2 min':'';step=4;sub='RS-042 · '+(choice===0?'clear of the roadworks in':'truck keeps holding safely');}
+ if(ph==='hazard'){title='New hazard · look first';fact='now';sub='RS-042 · clearance still unresolved';}
+ if(ph==='handoff'){title=L._prio?'Priya has this request':'Sending to Priya';fact=L._prio?'M → P':'…';step=1;sub='RS-042 · truck keeps holding';note='You stay the owner until she accepts.';}
+ const pct=[0,8,38,66,100][step];
+ inn.innerHTML=`<h1>${title}<span>${fact}</span></h1><p>${sub}</p>${note?`<div class="note">${ph==='arrive'&&st()==='low_alert'?'<span style="position:relative;width:14px;height:14px"><span class="ring"></span></span>':''}${note}</div>`:''}
+ <div class="track"><div class="base"></div><div class="done" style="width:${pct}%"></div><div class="wp" style="left:38%"></div><div class="wp" style="left:66%"></div><div class="wp" style="left:100%"></div><div class="marker" style="left:${pct}%">${orbHTML(m,28)}</div></div>`;}
+function mix(h,t){const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,k=[21,22,42];return `rgb(${r+(k[0]-r)*t|0},${g+(k[1]-g)*t|0},${b+(k[2]-b)*t|0})`;}
+let t0=Date.now();function clock(){const s=Math.floor((Date.now()-t0)/1000)+42;return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+/* ghost path */
+const HZ=290,Z0=5.2,ZS=16,HW=1.3,yz=z=>HZ+(1080-HZ)*Z0/z,ppm=z=>1040/z,sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},Xz=z=>-2.4*sm((z-6.2)/6),sx=(z,o)=>1039+(Xz(z)+o)*ppm(z);
+const zs=(a,b,n=40)=>Array.from({length:n+1},(_,i)=>a+(b-a)*Math.pow(i/n,1.6));
+function ribbon(a,b){const Z=zs(a,b),Lp=Z.map(z=>[sx(z,-HW),yz(z)]),Rp=Z.map(z=>[sx(z,HW),yz(z)]);return {poly:[...Lp,...Rp.reverse()].map(p=>p.join(',')).join(' '),L:Lp.map(p=>p.join(',')).join(' '),R:Z.map(z=>[sx(z,HW),yz(z)].join(',')).join(' ')};}
+/* highway video scene: corridor from the right lane into the middle lane, stopping short of the car ahead */
+const VP={P:[[960,1080],[960,890],[700,790],[748,590]],hw:y=>.47*(y-440)};
+function bz(t){const [a,b,c,d]=VP.P,u=1-t;return [0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k]);}
+function vRibbon(t1){const n=48,L=[],R=[];for(let i=0;i<=n;i++){const [x,y]=bz(t1*i/n),w=VP.hw(y);L.push([x-w,y]);R.push([x+w,y]);}
+ return {poly:[...L,...R.slice().reverse()].map(p=>p.join(',')).join(' '),L:L.map(p=>p.join(',')).join(' '),R:R.map(p=>p.join(',')).join(' ')};}
+function vPath(p){const all=vRibbon(1),c=vRibbon(Math.max(.01,p)),G='#C8FF72';
+ let h=`<defs><linearGradient id="pg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient><linearGradient id="cg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${G}" stop-opacity=".45"/><stop offset="1" stop-color="${G}" stop-opacity=".15"/></linearGradient></defs>
+ <polygon points="${all.poly}" fill="url(#pg)"/><polyline points="${all.L}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/><polyline points="${all.R}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>`;
+ if(p>0)h+=`<polygon points="${c.poly}" fill="url(#cg)"/><polyline points="${c.L}" fill="none" stroke="${G}" stroke-width="3" style="filter:drop-shadow(0 0 6px ${G})"/><polyline points="${c.R}" fill="none" stroke="${G}" stroke-width="3" style="filter:drop-shadow(0 0 6px ${G})"/>`;
+ [.08,.2,.32,.44,.56,.68,.8,.91].forEach(t=>{const [x,y]=bz(t),r=Math.max(2.5,VP.hw(y)/34);h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${t<p?G:'#fff'}" opacity=".85"/>`;});
+ const [ex,ey]=bz(1),w=2*VP.hw(ey)+12;h+=`<rect x="${ex-w/2}" y="${ey-3}" width="${w}" height="6" rx="3" fill="${p>=1?G:'#fff'}"/>`;
+ $('pathG').innerHTML=h;const t=$('stopTag');t.style.left=(ex+w/2+12)+'px';t.style.top=(ey-14)+'px';t.style.display='';}
+function path(){const show=['propose','holding','checking','resolved'].includes(ph)&&!(ph==='resolved'&&(choice!==0||VID));$('path').classList.toggle('off',!show);if(!show){$('stopTag').style.display='none';return;}
+ if(VID){vPath(ph==='holding'?hold:(['checking','resolved'].includes(ph)?1:0));return;}
+ const p=ph==='holding'?hold:(['checking','resolved'].includes(ph)?1:0),zc=Z0+(ZS-Z0)*p,all=ribbon(Z0,ZS),c=ribbon(Z0,Math.max(Z0+.01,zc));
+ let h=`<defs><linearGradient id="pg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient><linearGradient id="cg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C8FF72" stop-opacity=".45"/><stop offset="1" stop-color="#C8FF72" stop-opacity=".15"/></linearGradient></defs>
+ <polygon points="${all.poly}" fill="url(#pg)"/><polyline points="${all.L}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/><polyline points="${all.R}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="1 9" stroke-linecap="round"/>`;
+ if(p>0)h+=`<polygon points="${c.poly}" fill="url(#cg)"/><polyline points="${c.L}" fill="none" stroke="#C8FF72" stroke-width="3" style="filter:drop-shadow(0 0 6px #C8FF72)"/><polyline points="${c.R}" fill="none" stroke="#C8FF72" stroke-width="3" style="filter:drop-shadow(0 0 6px #C8FF72)"/>`;
+ [5.7,6.4,7.2,8.2,9.4,10.8,12.4,14.2].forEach(z=>{const s=Math.max(4,9*Math.sqrt(5.7/z));h+=`<circle cx="${sx(z,0)}" cy="${yz(z)}" r="${s/2}" fill="${z<zc&&p>0?'#C8FF72':'#fff'}" opacity=".85"/>`});
+ const w=2*HW*ppm(ZS)+12;h+=`<rect x="${sx(ZS,0)-w/2}" y="${yz(ZS)-3}" width="${w}" height="6" rx="3" fill="${p>=1?'#C8FF72':'#fff'}"/>`;
+ $('pathG').innerHTML=h;$('stopTag').style.left=(sx(ZS,0)+w/2+12)+'px';$('stopTag').style.display='';}
+/* truck detail panel (Figma · Menu panel) */
+let menuUser=null;const openSub=new Set();
+const IC={load:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#15162A" stroke-width="1.6"><rect x="2" y="5" width="12" height="6" rx="2"/><path d="M4 11v1.5M12 11v1.5"/></svg>',
+ health:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#15162A" stroke-width="1.6" stroke-linejoin="round"><path d="M1.5 8h3l1.5-3.5 3 7 1.5-3.5h4"/></svg>',
+ link:'<svg width="16" height="16" viewBox="0 0 16 16" fill="#15162A"><rect x="2" y="10" width="2" height="3" rx="1"/><rect x="5.5" y="8" width="2" height="5" rx="1"/><rect x="9" y="5.5" width="2" height="7.5" rx="1"/><rect x="12.5" y="3" width="2" height="10" rx="1"/></svg>',
+ hand:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#15162A" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>'};
+const CHEV='<svg class="chev" width="12" height="8" viewBox="0 0 12 8"><path d="M1.5 1.5 6 6l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ROWS=[['load','#FFD08A','Load','8 vehicles',[['Vehicles','8 / 8 secured'],['Weight','17.4 t']]],['health','#8EF0B8','Truck health','All OK',[['Cameras','4 / 4'],['Lidar · radar','OK'],['Battery','72% · 180 km']]],['link','#A8D8FF','Link','45 ms',[['Network','5G · strong'],['Video','0.3 s behind']]],['hand','#D8FF8A','Handoffs ahead','Priya · 14:40',[['Next operator','Priya'],['At','Fontana yard gate']]]];
+const SHIFT=[['07','ss'],['08','shs'],['09','hhs'],['10','ss'],['11','alhs'],['12','hs'],['13','hhs'],['14','s']],SC2={s:'#3ECFA5',h:'#8F6BFF',a:'#E90075',l:'#D9CCFF'};
+function menu(){const open=menuUser??(ph==='trip');$('menu').classList.toggle('off',!open);$('mtab').classList.toggle('off',open||ph==='calib');if(!open)return;
+ const lv=L.level||2;
+ $('menu').innerHTML=`<div class="hd">${orbHTML('steady',40)}<div><b>RS-042</b><small>Car hauler · 8 vehicles · Steady</small></div><button class="cbtn" id="mx">✕</button></div>
+ <div class="mcard" style="background:#D9F7EE"><div class="mtop"><span class="mpill">ARRIVING</span><span class="cbtn" style="margin:0">→</span></div>
+  <div class="eta">14:20<small>ETA</small></div><div style="font-size:14.5px;color:var(--ink2)">Fontana yard · leg 2 of 3 · 186 km</div>
+  <div class="mtrack"><div class="rest"></div><div class="dn"></div><div class="st"></div><div class="wpt"></div><div class="mk">${orbHTML('steady',28)}</div></div></div>
+ <div class="mlist">${ROWS.map(([k,c,l,v,sub],i)=>`<div class="mrow ${openSub.has(i)?'open':''}" data-r="${i}"><span class="ic" style="background:${c}">${IC[k]}</span>${l}<span class="v">${v}</span>${CHEV}</div><div class="msub ${openSub.has(i)?'open':''}">${sub.map(([a,b])=>`<div><span>${a}</span><span>${b}</span></div>`).join('')}</div>`).join('')}</div>
+ <div class="mcard" style="background:#E7E2FF"><div class="mtop"><span class="mpill">THIS SHIFT</span><span class="cbtn" style="margin:0">→</span></div>
+  <div class="shift">${SHIFT.map(([h,d])=>`<div class="col">${[...d].map(x=>`<i style="background:${SC2[x]}"></i>`).join('')}<span style="margin-top:4px">${h}</span></div>`).join('')}</div>
+  <div class="mstat" style="border-bottom:2px solid var(--ink)"><span>Requests</span><b>9</b></div>
+  <div class="mstat"><span>You decided</span><b>7 of 9</b></div><div class="mbar"><i></i></div>
+  <div style="font-size:14.5px;color:var(--ink2)">Co-pilot help right now</div>
+  <div class="mseg">${['Hands-on','Shared','Assisted'].map((t,i)=>`<span class="${i+1===lv?'on':''}">${t}</span>`).join('')}</div></div>
+ <div class="mfoot"><b>PTT</b>Push-to-talk reaches dispatch</div>`;
+ $('mx').onclick=()=>{menuUser=false;menu();};
+ $('menu').querySelectorAll('.mrow').forEach(r=>r.onclick=()=>{const i=+r.dataset.r;openSub.has(i)?openSub.delete(i):openSub.add(i);menu();});}
+function roundPoly(pts,r){const n=pts.length;let d='';for(let i=0;i<n;i++){const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],v1=[p0[0]-p1[0],p0[1]-p1[1]],v2=[p2[0]-p1[0],p2[1]-p1[1]],l1=Math.hypot(...v1),l2=Math.hypot(...v2),rr=Math.min(r,l1/2.2,l2/2.2);
+ const a=[p1[0]+v1[0]/l1*rr,p1[1]+v1[1]/l1*rr],b=[p1[0]+v2[0]/l2*rr,p1[1]+v2[1]/l2*rr];d+=(i?'L':'M')+a.join(',')+'Q'+p1.join(',')+' '+b.join(',');}return d+'Z';}
+/* options */
+function rail(){const show=['propose','holding','checking','hazard'].includes(ph);$('rail').classList.toggle('off',!show);if(!show)return;
+ $('rail').innerHTML=OPTS.map((o,i)=>{let cls='';if(ph==='hazard')cls=i===1?(sel===1?'sel':'dim'):'dis';else if(ph==='checking')cls=i===choice?'conf':'dis';else if(i===sel)cls='sel';
+  return `<button class="opt ${cls}" data-i="${i}">${o}${i===0&&ph!=='hazard'?'<span class="pick">Co-pilot pick</span>':''}<svg><path id="trim${i}"/></svg></button>`}).join('');
+ document.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;trimGeom(i,b);b.onpointerdown=e=>{if(b.classList.contains('dis')||ph==='checking')return;sel=i;startHold();};b.onpointerup=b.onpointerleave=()=>endHold();});}
+function trimGeom(i,b){b=b||document.querySelector(`.opt[data-i="${i}"]`);const w=(b?b.offsetWidth:360)+4,h=(b?b.offsetHeight:68)+4,r=h/2,p=$('trim'+i),k=.5523*r;p.parentNode.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ p._w=w;p._h=h;p.setAttribute('d',`M2,2 L${w-r},2 C${w-r+k},2 ${w-2},${r-k} ${w-2},${r} C${w-2},${r+k} ${w-r+k},${h-2} ${w-r},${h-2} L2,${h-2}`);const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p._len=len;}
+function setTrim(){const t=$('trim'+sel);if(!t)return;if(!t._len)trimGeom(sel);t.style.strokeDashoffset=t._len*(1-hold);}
+function startHold(){if(!['propose','hazard'].includes(ph)||sel<0)return;if(ph==='hazard'&&sel!==1)return;const from=ph;ph='holding';L._from=from;render();const s0=performance.now();
+ const tick=t=>{hold=Math.min(1,(t-s0)/2000);setTrim();path();if(hold>=1){holdRAF=null;confirm();return;}holdRAF=requestAnimationFrame(tick)};holdRAF=requestAnimationFrame(tick);}
+function endHold(){if(!holdRAF)return;cancelAnimationFrame(holdRAF);holdRAF=null;const drain=()=>{hold=Math.max(0,hold-.06);setTrim();path();if(hold>0)requestAnimationFrame(drain);else{ph=L._from||'propose';render();}};drain();toast('Released early · nothing sent');}
+function confirm(){choice=sel;hold=1;ph='checking';render();later(2400,()=>{ph='resolved';render();later(choice===0?7000:5000,()=>reset('trip'))});}
+/* dock magnification for the option rail · same motion as amandawan.com's dock:
+   spring (stiffness 260, damping 18), linear falloff within 140 px of the pointer.
+   With no pointer over the rail, the selected (or confirmed) option is the focus, so keys and the wheel get the same motion. */
+let railY=Infinity,rLast=performance.now();const RST=[0,1,2].map(()=>({s:0,v:0}));
+$('rail').addEventListener('pointermove',e=>{if(e.pointerType==='mouse')railY=e.clientY});
+$('rail').addEventListener('pointerleave',()=>railY=Infinity);
+function railTick(t){requestAnimationFrame(railTick);if(window.__paused){rLast=t;return;}const dt=Math.min(.032,(t-rLast)/1000);rLast=t;
+ const bs=[...document.querySelectorAll('#rail .opt')];if(!bs.length||$('rail').classList.contains('off'))return;
+ const k=$('stage').getBoundingClientRect().width/1920||1,fi=ph==='checking'?choice:sel;let fy=railY;
+ if(!isFinite(fy)&&fi>=0&&bs[fi]){const r=bs[fi].getBoundingClientRect();fy=r.top+r.height/2;}
+ bs.forEach((b,i)=>{const r=b.getBoundingClientRect(),d=(fy-(r.top+r.height/2))/k,T=!isFinite(d)||Math.abs(d)>=140?0:1-Math.abs(d)/140,p=RST[i];
+  p.v+=(260*(T-p.s)-18*p.v)*dt;p.s+=p.v*dt;
+  const w=360+64*p.s,h=68+10*p.s;b.style.width=w+'px';b.style.height=h+'px';b.style.fontSize=(19+1.5*p.s)+'px';
+  const tr=$('trim'+i);if(tr&&(Math.abs(tr._w-(b.offsetWidth+4))>.5||Math.abs(tr._h-(b.offsetHeight+4))>.5)){trimGeom(i,b);if(i===sel)setTrim();}});}
+requestAnimationFrame(railTick);
+/* ---- video camera: RS_Blockade render plays as the live front camera ----
+   0–10.6 s drives · 10.6–15.1 s stopped (frozen) · 15.2 s on: merges left past the cones.
+   The video pauses on the stop while Marcus decides, and only continues if "Move left" is sent. */
+const vid=$('vid');let VID=false,vMode='';const VSTOP=10.6,VHOLD=12,VGO=15.15;
+const VCONTOUR=[[950,362],[1042,362],[1043,440],[1041,508],[1100,588],[1152,668],[1146,688],[1102,688],[1040,612],[966,540],[906,500],[902,474],[950,442]];
+function applyScene(){
+ $('corrHole').setAttribute('points','240,1080 870,470 1000,470 1420,1080');
+ $('hullHole').setAttribute('points',VCONTOUR.map(p=>p.join(',')).join(' '));
+ $('contour').setAttribute('d',roundPoly(VCONTOUR,10));
+ [['barHole'],['barRect']].forEach(([id])=>{const r=$(id);r.setAttribute('x',800);r.setAttribute('y',450);r.setAttribute('width',90);r.setAttribute('height',74);});
+ const tb=$('tagBlk');tb.textContent='BLOCKAGE · TRUCK + CONE TAPER · 60 m';tb.style.left='950px';tb.style.top='328px';
+ $('stopTag').textContent='STOP · 30 m';const tc=$('tagBar');tc.textContent='CAR AHEAD · MIDDLE LANE · 48 m';tc.style.left='auto';tc.style.right=(1920-890)+'px';tc.style.top='416px';}
+function vidSync(){if(!VID)return;const m=ph==='calib'?'idle':ph==='trip'?'drive':(ph==='resolved'&&choice===0)?'go':'hold';
+ if(m===vMode)return;vMode=m;
+ if(m==='drive'){vid.currentTime=0;vid.play().catch(()=>{});}
+ else if(m==='go'){vid.currentTime=VGO;vid.play().catch(()=>{});}
+ else if(m==='hold'){vid.pause();if(vid.currentTime<VSTOP-.05||vid.currentTime>VGO)vid.currentTime=VHOLD;}
+ else{vid.pause();vid.currentTime=0;}}
+vid.addEventListener('loadeddata',()=>{if(VID)return;VID=true;vid.style.display='';$('cam').style.display='none';applyScene();clear();vMode='';render();});
+vid.addEventListener('timeupdate',()=>{if(VID&&ph==='trip'&&vid.currentTime>=VSTOP){vid.pause();vid.currentTime=VHOLD;vMode='hold';incident();}});
+vid.addEventListener('ended',()=>vid.pause());
+vid.src='../assets/blockade.mp4';
+/* flow */
+function later(ms,f){timers.push(setTimeout(f,ms))}
+function clear(){timers.forEach(clearTimeout);timers=[];if(holdRAF)cancelAnimationFrame(holdRAF);holdRAF=null;hold=0;}
+function reset(p){clear();menuUser=null;vMode='';ph=p;sel=-1;choice=null;readySince=null;L._prio=false;render();if(p==='trip'&&!VID)later(9000,incident);}
+function incident(){if(ph!=='trip')return;clear();menuUser=null;ph='arrive';t0=Date.now();readySince=null;render();toast('RS-042 needs review · roadworks');}
+function proceed(){if(ph!=='arrive')return;ph='propose';sel=-1;render();}
+function render(){const inc=!['trip','calib'].includes(ph)&&!(ph==='resolved');
+ $('wash').classList.toggle('off',!(inc||ph==='resolved'&&choice!==0&&!VID));$('marks').classList.toggle('off',!inc);$('tags').classList.toggle('off',!inc);
+ const hz=false;$('hazRect').setAttribute('opacity',0);$('hazHole').setAttribute('opacity',0);$('hazTag').classList.add('off');
+ $('ctrl').classList.toggle('off',!(ph==='checking'||(ph==='resolved'&&choice===0)));
+ $('halo').classList.toggle('off',!(ph==='arrive'&&st()==='low_alert'));
+
+ aura();island();path();rail();fleet();menu();vidSync();}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2400);}
+/* readiness loop (auto-detect) */
+setInterval(()=>{if(ph==='arrive'){const s=st();if(s==='ready'){readySince=readySince||Date.now();if(Date.now()-readySince>=3000){toast('Ready detected · opening the request');proceed();return;}}else readySince=null;island();$('halo').classList.toggle('off',s!=='low_alert');}
+ if(ph==='propose'||ph==='holding')island();},250);
+/* loop panel */
+function panel(){const s=st();$('sDot').style.background=SC[s];$('sWord').textContent=WORD[s]+(forced?' (manual)':'');$('sDo').textContent=DO[s];
+ [...$('lvl').children].forEach((e,i)=>e.classList.toggle('on',i+1===(L.level||2)));
+ const f=v=>v==null?'–':(+v).toFixed(2),bar=(id,z)=>{const e=$(id);if(z==null){e.style.width=0;return}const c=Math.max(-3,Math.min(3,z))/3*50;e.style.left=(c<0?50+c:50)+'%';e.style.width=Math.abs(c)+'%';e.style.background=Math.abs(z)>1?'#855FFF':'#AD9CFF';};
+ $('vE').innerHTML=`${f(L.E)} <small>z ${f(L.zE)}</small>`;$('vD').innerHTML=`${f(L.D)} <small>z ${f(L.zD)}</small>`;$('vW').innerHTML=`${f(L.W)} <small>z ${f(L.zW)}</small>`;bar('bE',L.zE);bar('bD',L.zD);bar('bW',L.zW);
+ const v=(n)=>Array.from({length:5},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');$('vl').innerHTML=v(L.low||0);$('vo').innerHTML=v(L.over||0);
+ const b=L.bands||{};$('bands').innerHTML=['delta','theta','alpha','beta','gamma'].map(k=>{const x=b[k];const h=x==null?2:Math.max(4,Math.min(60,(x+1.5)*22));return `<div><b style="height:${h}px;background:${k==='theta'?'#9B72FF':k==='alpha'?'#79E1D2':k==='beta'?'#FFBE74':'#C9CDD6'}"></b>${'δθαβγ'[['delta','theta','alpha','beta','gamma'].indexOf(k)]}</div>`}).join('');
+ $('contact').textContent=L.contact===false?'Contact: adjust ear sensors':L.contact?'Contact: good':'';}
+/* SSE */
+const es={onmessage:null,onerror:null,addEventListener(){}};
+es.onmessage=e=>{const d=JSON.parse(e.data);const prev=st();Object.assign(L,d);
+ if(d.phase==='calibrating'){$('cal').classList.remove('off');$('calH').textContent='Calibrating your baseline';$('calP').textContent=`Sit calmly, eyes open · ${Math.ceil((1-d.progress)*(d.seconds||20))} s left`;$('calArc').setAttribute('stroke-dashoffset',100-d.progress*100);}
+ if(d.phase==='live'&&ph==='calib'){$('cal').classList.add('off');setTimeout(()=>$('cal').style.display='none',700);reset('trip');}
+ if(prev!==st()&&ph==='arrive')toast('Headset: '+WORD[prev]+' → '+WORD[st()]);
+ panel();if(ph==='arrive')render();};
+let got=false;es.addEventListener('message',()=>got=true);
+es.onerror=()=>{if(got)return;$('calH').textContent='Loop not running';$('calP').textContent='Run in Terminal: cd ~/rs_loop_app/rs_loop && python3 -m rs_loop --player · or press Space to demo without the headset';};
+/* keys */
+$('contour').setAttribute('d',roundPoly([[1222,298],[1402,298],[1406,472],[1408,604],[1504,688],[1622,806],[1614,818],[1494,818],[1404,700],[1326,612],[1276,554],[1240,516],[1198,468],[1168,432],[1222,460]],12));
+$('mtab').onclick=()=>{menuUser=true;menu();};
+addEventListener('keydown',e=>{const k=e.key;if(e.repeat&&k!=='Enter')return;if(e.repeat)return;
+ if(k===' '&&ph==='calib'){e.preventDefault();$('cal').style.display='none';reset('trip');return;}
+ if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();return;}
+ if(k==='l'||k==='L'){$('app').classList.toggle('nopanel');return;}
+ if(k==='p'||k==='P'){$('app').classList.toggle('focus');return;}
+ if(k==='m'||k==='M'){if(ph!=='calib'){menuUser=!(menuUser??(ph==='trip'));menu();}return;}
+ if(['1','2','3','0'].includes(k)){forced={'1':'ready','2':'low_alert','3':'overloaded','0':'no_signal'}[k];toast('Manual headset state: '+WORD[forced]);readySince=null;panel();render();return;}
+ if(k==='9'){forced=null;toast('Headset decides again');panel();render();return;}
+ if(k==='i'||k==='I'){incident();return;}
+ if(k==='w'||k==='W'){if(ph==='arrive'){toast('Marcus: ready');proceed();}return;}
+ if(k==='Escape'){forced=null;reset('trip');return;}
+ if(k==='h'||k==='H'){if(['propose','holding','checking','arrive'].includes(ph)){clear();ph='hazard';sel=-1;render();toast('New hazard · the truck stopped itself');}return;}
+ if(k==='ArrowUp'||k==='ArrowDown'){if(ph==='propose'||ph==='hazard'){e.preventDefault();const d=k==='ArrowUp'?-1:1;sel=sel<0?0:Math.max(0,Math.min(2,sel+d));if(ph==='hazard')sel=1;rail();}return;}
+ if(k==='Enter'){e.preventDefault();if(ph==='trip')incident();else if(ph==='arrive')proceed();else if((ph==='propose'||ph==='hazard')){if(sel<0)sel=ph==='hazard'?1:0;startHold();}else if(ph==='resolved')reset('trip');return;}
+ if(k==='Backspace'){e.preventDefault();if(ph==='arrive'){clear();ph='handoff';render();later(2500,()=>{L._prio=true;render();later(3500,()=>reset('trip'))});}else if(ph==='propose'){ph='arrive';readySince=null;render();}}
+});
+addEventListener('keyup',e=>{if(e.key==='Enter')endHold();});
+fit();render();panel();
+</script><script>
+/* Deck driver: lets the slide deck run this console without the headset loop. The console itself is unchanged. */
+(()=>{L.phase='live';forced='ready';$('cal').style.display='none';window.__paused=true;
+ let mode='idle',pt=[],lastPh='';const clr=()=>{pt.forEach(clearTimeout);pt=[]};
+ setInterval(()=>{if(mode==='play'&&ph==='propose'&&lastPh!=='propose'){clr();pt.push(setTimeout(()=>{if(ph==='propose'){sel=1;rail();}},900));pt.push(setTimeout(()=>{if(ph==='propose'){sel=0;rail();}},1800));pt.push(setTimeout(()=>{if(ph==='propose'){sel=0;startHold();}},2800));}lastPh=ph;},100);
+ function setPh(p,h){
+  if(p==='propose'){if(ph!=='propose'){clear();ph='propose';sel=0;choice=null;render();}}
+  else if(p==='holding'){if(ph!=='holding'){clear();ph='holding';sel=0;L._from='propose';render();}hold=h;setTrim();path();}
+  else if(p==='checking'){if(ph!=='checking'){clear();sel=0;choice=0;hold=1;ph='checking';render();}}
+  else if(p==='resolved'){if(ph!=='resolved'){clear();sel=0;choice=0;ph='resolved';render();}}}
+ addEventListener('message',e=>{const m=e.data||{};if(!m.cmd)return;window.__paused=false;
+  if(m.cmd==='stop'){mode='idle';clr();clear();window.__paused=true;vid.pause();return;}
+  if(m.cmd==='play'){mode='play';window.__mood=null;forced='ready';panel();reset('trip');setTimeout(()=>{if(VID&&ph==='trip')vid.currentTime=5},150);}
+  if(m.cmd==='checkin'){mode='checkin';window.__mood=null;forced=m.state;clear();vMode='';ph='trip';incident();panel();}
+  if(m.cmd==='set'){mode='set';window.__mood=null;setPh(m.ph,m.hold||0);}
+  if(m.cmd==='mood'){mode='mood';window.__mood=m.m;if(ph!=='calib'){clear();ph='calib';}render();}
+ });})();
+</script></body></html>

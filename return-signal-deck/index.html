@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Return Signal — Final review</title>
+<meta name="claude:search" content="A full-screen web slide deck for a design school final review of Return Signal, a speculative 2040 remote-operator system for driverless car-hauling trucks that show their uncertainty as mood light. Arrow keys move between 18 slides with video, a live operator console, a headset check-in with default and overloaded screens, flowing mood orbs, a floating steering wheel synced to the screen, hover-to-reveal process images and a timed speaker script.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: design-review keynote. IDEA: annual-report pages interrupted by film title cards.
+   LAYOUT: report slides are flex/grid ("auto layout"); only full-bleed film slides use absolute placement.
+   MEASURE: running text never wider than ~60 characters. TYPE: Hanken Grotesk; monospace only inside console tags. */
+:root{--cream:#F6F4EE;--ink:#141414;--grey:#6E6C66;--hi:#E7F59C;--anx:#E90075;--go:#C8FF72;--F:"Hanken Grotesk",system-ui,sans-serif;--M:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:var(--F);-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
+h1,h2,h3,h4,p,figure,ul{margin:0}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden}
+.s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s;overflow:hidden}
+.s.on{opacity:1;visibility:visible;transition:opacity .6s}
+/* report slide = auto layout column: folio / body / footer */
+.r{background:var(--cream);color:var(--ink);display:flex;flex-direction:column;padding:44px 64px 40px}
+.c{background:#050506;color:#F4F2EC}
+.folio{display:flex;gap:110px;font:500 13px/1 var(--F);opacity:.8;flex:none}
+.folio span:last-child{margin-left:auto}
+.bd{flex:1;display:flex;min-height:0;padding-top:56px}
+.foot{flex:none;font:400 12px/1.4 var(--F);color:var(--grey);padding-top:20px;max-width:1300px}
+.col{display:flex;flex-direction:column}
+.g8{gap:8px}.g16{gap:16px}.g24{gap:24px}.g32{gap:32px}.g48{gap:48px}.g64{gap:64px}
+.grow{flex:1}.end{margin-top:auto}
+.m{max-width:58ch}.m2{max-width:46ch}
+.hl{background-image:linear-gradient(var(--hi),var(--hi));background-repeat:no-repeat;background-size:100% 78%;background-position:0 78%;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 6px}
+.t1{font:500 84px/1.1 var(--F);letter-spacing:-.02em}
+.t2{font:500 60px/1.1 var(--F);letter-spacing:-.02em}
+.t3{font:500 30px/1.2 var(--F)}
+.lead{font:500 24px/1.45 var(--F)}
+.p{font:500 18px/1.5 var(--F)}
+.p.g,.sm.g{color:var(--grey)}
+.sm{font:500 15px/1.45 var(--F)}
+.micro{font:500 13px/1.5 var(--F);letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.c .micro{color:inherit;opacity:.85}
+.abs{position:absolute}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.05) 35%,rgba(0,0,0,.15) 60%,rgba(0,0,0,.75)),rgba(5,5,8,.35)}
+.glow-a{color:#FFE3EF;text-shadow:0 0 14px rgba(233,0,117,.9),0 0 60px rgba(233,0,117,.5)}
+.glow-s{color:#E6FFF7;text-shadow:0 0 14px rgba(17,143,132,.9),0 0 60px rgba(147,255,210,.5)}
+.glow-he{color:#F2EDFF;text-shadow:0 0 14px rgba(133,95,255,.9),0 0 50px rgba(173,156,255,.5)}
+.vr{border-left:1px solid rgba(20,20,20,.15);padding-left:32px}
+.card{background:#fff;border-radius:10px}
+.s .rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.s.on .rv{opacity:1;transform:none}
+.s.on .d1{transition-delay:.25s}.s.on .d2{transition-delay:.6s}.s.on .d3{transition-delay:1s}.s.on .d4{transition-delay:1.5s}.s.on .d5{transition-delay:2.1s}.s.on .d6{transition-delay:2.8s}
+.edge{position:absolute;inset:0;pointer-events:none}
+@keyframes edgeb{0%,100%{opacity:.55}50%{opacity:1}}
+.kb{animation:kb 30s linear infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes pop{to{opacity:1}}
+.chips{display:flex;gap:6px;padding:5px;border-radius:32px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);align-self:flex-start}
+.chip{border:0;background:transparent;border-radius:26px;padding:10px 20px;font:500 18px var(--F);color:#333;display:flex;align-items:center;gap:10px;cursor:pointer}
+.chip i{width:11px;height:11px;border-radius:50%}.chip.on{background:#141414;color:#fff}
+
+/* ---------- ORB (Amanda's Figma orb, rebuilt so the inside flows) ---------- */
+.orbx{--s:150px;width:var(--s);height:var(--s);border-radius:50%;position:relative;overflow:hidden;isolation:isolate;flex:none;box-shadow:0 0 calc(var(--s)*.32) calc(var(--s)*-.06) var(--glow);animation:obr var(--per) ease-in-out infinite}
+.orbx::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 calc(var(--s)*.1) rgba(255,255,255,.55);z-index:3}
+.orbx .fl{position:absolute;inset:0}.orbx i{position:absolute;border-radius:50%;filter:blur(calc(var(--s)*.1))}
+.orbx.st{--per:8s;--glow:rgba(88,206,177,.55);background:linear-gradient(180deg,#58CEB1 0%,#5ACFB2 38%,#A9E6D8 62%,#86E2D9 100%);--band:#EEF9F6;--deep:#40C7A5;--low:#79E1D2}
+.orbx.he{--per:4s;--glow:rgba(149,116,252,.55);background:linear-gradient(180deg,#9574FC 0%,#9775FC 38%,#CDB9F6 62%,#B3A7FD 100%);--band:#FFF7ED;--deep:#855FFF;--low:#ADA0FF}
+.orbx.st .b1,.orbx.he .b1{left:-15%;top:52%;width:130%;height:34%;background:var(--band);animation:band var(--per) ease-in-out infinite}
+.orbx.st .b2,.orbx.he .b2{left:0;top:-30%;width:100%;height:70%;background:var(--deep);animation:drift calc(var(--per)*1.3) ease-in-out infinite}
+.orbx.st .b3,.orbx.he .b3{left:10%;top:82%;width:80%;height:40%;background:var(--low);animation:drift calc(var(--per)*.9) ease-in-out infinite reverse}
+.orbx.an{--per:1.8s;--glow:rgba(233,0,117,.55);background:#F12D8C}.orbx.an .fl{animation:spin 7s linear infinite}
+.orbx.an .b1{left:44%;top:-14%;width:66%;height:66%;background:#FFD9E8;animation:drift 1.8s ease-in-out infinite}
+.orbx.an .b2{left:-12%;top:50%;width:66%;height:66%;background:#FFD9E8;animation:drift 1.8s ease-in-out infinite reverse}
+.orbx.an .b3{left:26%;top:26%;width:48%;height:48%;background:#FF5EA8;animation:drift 2.6s ease-in-out infinite}
+@keyframes obr{0%,100%{transform:scale(.95)}50%{transform:scale(1.04)}}
+@keyframes band{0%,100%{transform:translate(-5%,8%) rotate(-7deg)}50%{transform:translate(5%,-10%) rotate(7deg)}}
+@keyframes drift{0%,100%{transform:translate(-7%,-3%)}50%{transform:translate(7%,5%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- CONSOLE SCENE — matched to the prototype recording ---------- */
+.scn{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:#bdbdbd;color:#1b1b1f}
+.scn .sv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scn .wash{position:absolute;inset:0;background:rgba(250,250,252,.30);-webkit-backdrop-filter:grayscale(.85) brightness(1.06);backdrop-filter:grayscale(.85) brightness(1.06);transition:background .7s;
+ -webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='none'><defs><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='38'/></filter></defs><rect width='1920' height='1080' fill='white'/><polygon points='330,1140 1455,1140 1010,600 778,600' fill='black' filter='url(%23b)'/></svg>");
+ mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='none'><defs><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='38'/></filter></defs><rect width='1920' height='1080' fill='white'/><polygon points='330,1140 1455,1140 1010,600 778,600' fill='black' filter='url(%23b)'/></svg>");-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.scn .road{position:absolute;inset:0;background:rgba(40,40,48,.08);-webkit-backdrop-filter:grayscale(.6);backdrop-filter:grayscale(.6);pointer-events:none}
+.scn.over .wash{background:rgba(250,250,252,.55)}
+.scn .aura{position:absolute;inset:0;pointer-events:none}
+.scn svg.ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scn .tag,.scn .bx,.scn .dots{opacity:0;transition:opacity .45s,transform .45s}
+.scn.tags .tag,.scn.tags .bx,.scn.tags .dots{opacity:1}
+.scn.over .minor,.scn.nominor .minor{opacity:0!important}
+.scn .tag{position:absolute;background:rgba(255,255,255,.96);border-radius:8px;padding:8px 12px 9px;box-shadow:0 2px 8px rgba(0,0,0,.10);font:600 19px/1.15 var(--F);white-space:nowrap;transform:translateY(6px)}
+.scn.tags .tag{transform:none}
+.scn .tag em{display:block;font:500 11px/1.2 var(--M);letter-spacing:.1em;color:#8d8d95;font-style:normal;margin-bottom:3px}
+.scn .tag span{font:400 14px var(--M);color:#8d8d95;margin-left:10px}
+.scn.over .tag em{display:none}
+.scn .bx{position:absolute;border:2px solid rgba(255,255,255,.96);border-radius:8px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.scn .island{position:absolute;left:50%;top:32px;width:560px;transform:translate(-50%,-24px);opacity:0;border-radius:34px;padding:20px 28px 24px;color:#fff;overflow:hidden;
+ background:radial-gradient(130% 170% at 12% 0%,var(--i1) 0%,var(--i2) 55%,var(--i3) 100%);box-shadow:0 22px 44px -22px var(--i3);transition:opacity .5s,transform .5s}
+.scn .island::before{content:"";position:absolute;left:24%;top:-40%;width:240px;height:240px;border-radius:50%;border:1px solid rgba(255,255,255,.14)}
+.scn.req .island{opacity:1;transform:translate(-50%,0)}
+.scn .island .it{display:flex;justify-content:space-between;font:600 24px/1.1 var(--F)}
+.scn .island .isub{font:400 15px var(--F);opacity:.78;margin-top:6px}
+.scn .island .ipill{display:none;margin-top:12px;align-self:flex-start;font:500 13px var(--M);background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 12px;width:max-content}
+.scn.checkin .island .ipill{display:block}
+.scn .island .isl{position:relative;margin-top:20px;height:2px;background:radial-gradient(circle,rgba(255,255,255,.75) 1.2px,transparent 1.6px) 0 50%/12px 6px repeat-x}
+.scn .island .isl::before{content:"";position:absolute;left:0;top:0;height:2px;width:36%;background:#fff}
+.scn .island .isl b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff}
+.scn .island .knob{position:absolute;left:36%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,var(--i4) 60%,var(--i1) 100%);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.scn .island .ihold{margin-top:16px;height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;display:none}
+.scn .island .ihold i{display:block;height:100%;width:0;background:#E6FFC2;border-radius:4px}
+.scn.holding .island .ihold{display:block}
+.scn .bezel{position:absolute;left:0;top:362px;width:24px;height:356px;border-radius:0 14px 14px 0;background:rgba(238,238,242,.9);transform:translateX(-100%);transition:transform .4s}
+.scn.opts-on .bezel{transform:none}
+.scn .opts{position:absolute;left:0;top:414px;display:flex;flex-direction:column;gap:20px}
+.scn .op{position:relative;width:360px;height:68px;border-radius:0 34px 34px 0;background:rgba(226,227,232,.94);display:flex;align-items:center;justify-content:center;padding-left:24px;font:500 20px var(--F);color:#3a3a40;transform:translateX(-105%);
+ transition:transform .55s cubic-bezier(.2,.8,.2,1),width .35s,background .3s,padding .35s,color .3s;box-shadow:0 5px 0 -2px rgba(0,0,0,.06)}
+.scn .op:nth-child(2){transition-delay:.08s,0s,0s,0s,0s}.scn .op:nth-child(3){transition-delay:.16s,0s,0s,0s,0s}
+.scn.opts-on .op{transform:none}
+.scn .op.sel{width:420px;background:#fff;color:#141414;font-weight:600;justify-content:flex-end;padding-right:58px}
+.scn .op.sel::after{content:"";position:absolute;right:28px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#1b1b1f}
+.scn .op em{opacity:0;transition:opacity .3s .4s;position:absolute;left:calc(100% + 12px);font:500 13px var(--F);font-style:normal;background:rgba(238,238,242,.96);padding:4px 10px;border-radius:12px;white-space:nowrap;color:#3a3a40}
+.scn.opts-on .op em{opacity:1}
+.scn .front{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;border-radius:24px;padding:11px 22px;font:600 15px var(--M);color:#222;letter-spacing:.04em;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.scn .front span{color:#999;font-weight:400}
+.scn .hg{opacity:0;transition:opacity .4s}.scn.req.guide .hg{opacity:1}.scn.over .hg{opacity:0!important}
+.scn .gp{opacity:0;transition:opacity .4s}.scn.ghost .gp{opacity:1}
+
+/* ---------- nav + notes + peek ---------- */
+#ui{position:fixed;right:18px;bottom:16px;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .3s;z-index:9}
+body:hover #ui{opacity:1}
+#ui button{height:44px;min-width:44px;border-radius:22px;border:0;background:rgba(40,40,40,.55);color:#fff;font:500 14px var(--F);padding:0 14px;cursor:pointer;backdrop-filter:blur(10px)}
+#ui button:focus-visible{outline:2px solid #fff}
+#jump{position:fixed;inset:0;z-index:12;background:rgba(10,10,12,.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}#jump[hidden]{display:none}
+#jlist{display:grid;grid-template-columns:repeat(4,260px);gap:10px}#jlist button{text-align:left;border:0;border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.08);color:#f4f2ec;font:500 16px/1.3 var(--F);cursor:pointer}#jlist button b{display:block;font:600 12px var(--F);opacity:.6;margin-bottom:4px}#jlist button.on{background:#E7F59C;color:#141414}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:rgba(12,12,14,.94);color:#f4f2ec;padding:18px 28px 22px;font:500 20px/1.5 var(--F);transform:translateY(100%);transition:transform .35s;z-index:10}
+#notes.open{transform:none}#notes b{display:block;font:600 13px/1.4 var(--F);letter-spacing:.08em;color:#a9a7a0;margin-bottom:6px}#notes i{display:block;color:#a9a7a0;font-style:normal;font-size:16px;margin-bottom:6px}
+#notes div{max-width:72ch}
+#peek{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;pointer-events:none;opacity:0;transition:opacity .2s;background:#fff;padding:10px;border-radius:12px;box-shadow:0 0 0 100vmax rgba(10,10,12,.55),0 30px 60px -20px rgba(0,0,0,.45);max-width:84vw}
+#peek img{display:block;max-width:calc(84vw - 20px);max-height:72vh;border-radius:6px}
+#peek p{font:500 15px var(--F);color:#3d3c37;margin:10px 4px 2px}
+.ifw{position:relative;flex:none;border-radius:14px;overflow:hidden;background:#0c0d12;box-shadow:0 30px 60px -30px rgba(0,0,0,.4)}
+.ifw iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none}
+
+/* ---------- phone: slide on top, script below, swipe or tap to move ---------- */
+body.phone{overflow:hidden;touch-action:pan-y}
+body.phone #stage{top:0;transform-origin:top left!important}
+body.phone #stage iframe{pointer-events:none}
+body.phone #notes{transform:none;max-height:none;top:var(--sh,40vh);bottom:64px;padding:16px 18px 20px;font:500 19px/1.55 var(--F);border-top:1px solid rgba(255,255,255,.08)}
+body.phone #notes div{max-width:none}
+body.phone #ui{opacity:1;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;background:rgba(12,12,14,.96);gap:6px}
+body.phone #ui button{height:44px;flex:1;min-width:0;padding:0 8px;background:rgba(255,255,255,.1)}
+body.phone #nbtn,body.phone #fs{display:none}
+body.phone #jlist{grid-template-columns:1fr 1fr;max-height:80vh;overflow:auto;padding:12px}
+body.phone #peek{display:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+</style>
+<style>.lgrow{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;line-height:1}.lgrow .lg{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}.lgrow i{width:18px;height:18px;border-radius:50%;flex:none}.lgrow b{font-weight:400;color:var(--grey)}</style>
+<style>#xplB .lbl text[font-size="17"]{font-size:19px}#xplB .lbl text[font-size="13"]{font-size:15px}#xplB svg{overflow:visible}</style>
+<style>.hard{display:grid;grid-template-columns:1fr 1.25fr 1fr;border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#EFEAFE,#5B48D6)}.hard div{padding:20px 22px;background:rgba(246,244,238,.94);display:flex;flex-direction:column;gap:6px}.hard div+div{margin-left:2px}.hard div.on{background:#F2FBDF}.hard b{font:600 19px var(--F)}.hard em{font:600 12px var(--F);font-style:normal;background:#C8FF72;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:2px}.hard i{font:500 14px var(--F);font-style:normal;color:var(--grey)}.hard span{font:500 15px/1.4 var(--F);color:#3d3c37}</style>
+<style>.dec .shift{display:flex;flex-direction:column;gap:12px}.dec .sbar{position:relative;height:14px;border-radius:7px;background:rgba(20,20,20,.12)}.dec .sbar i{position:absolute;top:-7px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#E8FFF2,#93FFD2 55%,#118F84);box-shadow:0 0 0 3px var(--hi)}.dec .shift .p{font-size:14px;color:#3d3c37}</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 00 COLD OPEN -->
+<section class="s c" id="s00" data-t="0:00–0:15 · 15 s" data-dir="[Lights down. The clip plays; RS-042 slows at the closure and the screen edge breathes lilac.]" data-say="This truck is hesitant. It has never seen a road like this one. In 2040, someone’s job will be to calm it down. I’m Amanda, and this is Return Signal.">
+ <video class="bg" data-v="seg" data-from="5" data-to="10.4" src="assets/blockade.mp4" muted playsinline preload="metadata"></video>
+ <div class="shade"></div><div class="edge he"></div>
+ <p class="abs micro" style="left:80px;top:80px">A Machine Interactions final</p><p class="abs micro" style="left:860px;top:80px">Amanda Wan</p><p class="abs micro" style="right:80px;top:80px">ArtCenter College of Design · Fall 2026</p>
+ <p class="abs rv d3 glow-he" style="left:84px;top:252px;font:600 44px var(--F)">This truck is hesitant.</p>
+ <h1 class="abs rv d4" style="left:68px;top:320px;font:900 330px/.82 var(--F);letter-spacing:-.04em;color:#F4F2EC">RETURN<br>SIGNAL</h1>
+  <p class="abs micro" style="right:80px;bottom:72px">In 2040, someone’s job will be to calm it down.</p>
+</section>
+
+<!-- 01 TODAY -->
+<section class="s r" id="s01" style="padding-right:0" data-t="0:15–0:55 · 40 s" data-say="To understand why, start with today. Car haulers still run on phone calls, spreadsheets and a driver’s gut feeling — six to nine cars on one hauler, and the hard calls made by experience. There’s no remote-operator role in car hauling yet. But in Texas, driverless semis started hauling freight in 2025, and when one needs help, a person in a remote command center steps in.">
+ <div style="display:flex;flex:1;margin-top:-44px;margin-bottom:-40px">
+  <div class="col" style="flex:1;padding:44px 64px 40px 0">
+   <div class="folio"><span>01</span><span>Today</span></div>
+   <div class="col g48 grow" style="padding-top:62px">
+    <h2 class="t2 rv d1 m2" style="font-size:64px">Today, car haulers still run on phone calls, spreadsheets <span class="hl">and a driver’s gut feeling.</span></h2>
+    <div class="rv d2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:auto">
+     <div class="col g16"><p style="font:400 56px/1 var(--F)">6–9</p><p class="p">cars on one hauler, each with its own VIN and inspection.</p></div>
+     <div class="col g16"><p style="font:400 56px/1 var(--F)">Calls</p><p class="p">are still how dispatch finds out where a truck is.</p></div>
+     <div class="col g16"><p style="font:400 56px/1 var(--F)">Gut feeling</p><p class="p">decides the hard moments: a tight gate, a closed lane, bad weather.</p></div>
+    </div>
+    <p class="lead rv d3 m">There is no remote-operator role in car hauling yet. The experience lives with drivers and dispatchers.</p>
+   </div>
+   <p class="foot">Super Dispatch, car-hauler dispatch (2025–26) · Aurora / TechCrunch, May 2025 · Aurora Q4 2025 update, Feb 2026 · Kodiak via Fox News, 2026</p>
+  </div>
+  <div style="position:relative;width:860px;flex:none;overflow:hidden">
+   <img class="bg kb" src="assets/f2.jpg" alt=""><div class="shade" style="background:rgba(0,0,0,.5)"></div>
+   <div class="col g16" style="position:absolute;inset:190px 60px auto 70px;color:#F2F6C4">
+    <p class="rv d2" style="font:500 28px var(--F)">Meanwhile, in Texas</p>
+    <p class="rv d2" style="font:400 220px/1 var(--F);letter-spacing:-.04em">2025</p>
+    <p class="rv d3 m2" style="font:500 28px/1.3 var(--F)">Driverless semis started hauling freight on I-45 between Dallas and Houston.</p>
+    <div class="rv d4" style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;border-top:1px solid rgba(242,246,196,.35);padding-top:36px">
+     <div class="col g16"><p style="font:400 72px/1 var(--F)" data-count="250000">250,000</p><p class="p">driverless miles by January 2026 (Aurora).</p></div>
+     <div class="col g16"><p style="font:400 72px/1 var(--F)">A human</p><p class="p">in a remote command center steps in when a driverless truck needs help (Kodiak).</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 2040 -->
+<section class="s c" id="s02" data-t="0:55–1:20 · 25 s" data-say="Now fast-forward to 2040. These trucks have driven for decades and remember every trip. So when a road doesn’t match anything they’ve seen, they hesitate. They get anxious. Not like adults — more like toddlers.">
+ <img class="bg kb" src="assets/f2.jpg" alt=""><div class="shade"></div>
+ <p class="abs micro" style="left:80px;top:80px">Not like adults. More like toddlers.</p>
+ <h1 class="abs rv d1" style="left:56px;top:250px;font:900 520px/.8 var(--F);letter-spacing:-.05em;color:#F4F2EC">2040</h1>
+ <p class="abs rv d3" style="left:1200px;top:690px;width:660px;font:500 44px/1.25 var(--F)">They’ve driven for decades. They remember every trip. So when a road doesn’t match anything they’ve seen, <span class="glow-he">they hesitate.</span></p>
+</section>
+
+<!-- 03 WHY FEEL -->
+<section class="s r" id="s03" data-t="1:20–2:05 · 45 s" data-say="Why would a truck feel? It starts with something true today: a driverless car already knows when it’s unsure. Waymo calls it phone-a-friend — the car reaches out to a remote person, and stays in control. By 2040, a truck decides by looking up every trip it has driven — the way today’s AI looks things up before it answers. And when nothing matches, that doubt doesn’t flip like a warning light. It builds slowly, and it can settle again. That’s the shape of a feeling. And people respond to feelings: in a 2014 simulator study, people trusted a car more when it had a name and a voice, and they stayed calmer when it crashed. So we don’t show the truck’s status. We show how it feels.">
+ <div class="folio"><span>03</span><span>The premise</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="col grow" style="padding-top:44px;gap:44px">
+  <h2 class="t2 rv d1"><span class="hl">Why would a truck feel?</span></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px">
+   <div class="col g16 rv d2">
+    <h3 class="t3">It already knows when it’s unsure.</h3>
+    <div class="card" style="height:420px;overflow:hidden;position:relative;background:#0b1a33"><video class="bg" data-v="loop" src="assets/waymo_fleet.mp4" muted playsinline loop preload="metadata" style="object-fit:contain"></video></div>
+    <p class="sm g m2">Waymo, 2024: an unsure car calls a remote person, “much like phone-a-friend,” and stays in control.</p>
+   </div>
+   <div class="col g16 rv d3 vr">
+    <h3 class="t3">Its doubt grows like a feeling.</h3>
+    <div class="card" id="mem" style="height:420px;padding:28px;display:flex;flex-direction:column;justify-content:space-between">
+     <div style="display:flex;gap:22px;align-items:flex-end">
+      <div class="col g8"><div style="width:150px;height:92px;border-radius:6px;overflow:hidden;position:relative"><img class="bg" src="assets/stop.jpg" alt=""></div><p class="sm g">This moment</p></div>
+      <div class="col g8"><div style="width:150px;height:92px;position:relative"><div class="mcard" style="left:16px;top:0"></div><div class="mcard" style="left:8px;top:8px"></div><div class="mcard scan" style="left:0;top:16px"></div></div><p class="sm g">Every trip it remembers</p></div>
+     </div>
+     <div class="col g8"><p class="sm g">Closest match in memory</p><p id="memPct" style="font:400 88px/1 var(--F);letter-spacing:-.03em">92%</p></div>
+     <div style="position:relative;height:56px"><div style="position:absolute;left:0;right:0;top:22px;height:12px;border-radius:6px;background:linear-gradient(90deg,#58CEB1,#9574FC 50%,#F12D8C)"></div><div id="memOrb" style="position:absolute;left:0;top:0"></div></div>
+    </div>
+    <p class="sm g m2">Our 2040 premise, built on RAG (AI that looks things up before it answers): as the match falls, doubt builds slowly.</p>
+   </div>
+   <div class="col g16 rv d4 vr">
+    <h3 class="t3">People trust a machine that seems to have a mind.</h3>
+    <div class="card" id="waytz" style="height:420px;padding:28px 26px 22px;display:grid;grid-template-columns:1fr 1fr;gap:28px"></div>
+    <p class="sm g m2">Waytz, Heafner &amp; Epley, 2014: 100 people, a driving simulator, a staged crash. 0 = average of everyone.</p>
+   </div>
+  </div>
+  <p class="rv d5 end" style="font:500 32px var(--F)"><span class="hl">So we don’t show the truck’s status. We show how it feels.</span></p>
+ </div>
+ <style>
+ .mcard{position:absolute;width:134px;height:76px;border-radius:6px;background:#EDEBE4;border:1px solid #fff}
+ .mcard.scan{background:linear-gradient(90deg,#EDEBE4 0%,#E7F59C 50%,#EDEBE4 100%);background-size:300% 100%;animation:scan 1.6s linear infinite}
+ @keyframes scan{from{background-position:100% 0}to{background-position:-100% 0}}
+ .wz{display:flex;flex-direction:column;gap:0;justify-content:space-between;height:100%}.wzt{font:600 19px var(--F)}
+ .wzrow{display:flex;flex-direction:column;gap:8px}.wzrow .lab{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;font:600 15px/1.2 var(--F)}.wzrow .lab span{display:block;font-weight:400;font-size:13px;color:var(--grey)}
+ .wzrow .num{font:500 34px/1 var(--F);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.wzrow .num.hi{color:#141414}.wzrow .num.lo{color:#8b877c}
+ .wzbar{position:relative;height:34px}.wzbar .ax{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#141414}
+ .wzbar .br{position:absolute;top:0;height:34px;border-radius:4px;background:#D9D6CC;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}.wzbar .br.hi{background:#C9DA5A}
+ .wzleg{display:flex;justify-content:space-between;font:500 12px var(--F);color:var(--grey)}
+ </style>
+</section>
+
+<!-- 04 PROBLEM -->
+<section class="s r" id="s04" data-t="2:05–2:30 · 25 s" data-dir="[The wall turns from numbers into moods after 3 s — point at RS-042.]" data-say="And nobody can read them all. Today Waymo has about seventy remote helpers on duty for about three thousand robotaxis — roughly one person for forty-three cars. Forty-three numbers you’d have to read one by one. Forty-three moods you can feel at a glance — and one of them needs a person. So when should AI handle it, and when does it need a person? And which person?">
+ <div class="folio"><span>04</span><span>The problem</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64">
+  <div class="col g32" style="width:780px;flex:none">
+   <h1 class="t1 rv d1" style="font-size:78px">One person.<br><span class="hl">About 43 vehicles.</span></h1>
+   <p class="p rv d2 m2" style="font-size:20px">Waymo, Feb 2026: about 70 remote assistance agents on duty for about 3,000 robotaxis. The car reaches out; no one watches it.</p>
+   <div class="col rv d3 end">
+    <div class="hmw"><b>01</b><p><span>One person, many trucks.</span> Which truck needs a person first?</p></div>
+    <div class="hmw"><b>02</b><p><span>From watching to deciding.</span> How does a tired operator make the call?</p></div>
+    <div class="hmw"><b>03</b><p><span>Far from the road.</span> How do we bring the road to someone far away?</p></div>
+   </div>
+   <p class="rv d4 m2" style="font:500 30px/1.3 var(--F)"><span class="hl">When should AI handle it, and when does it need a person? And which person?</span></p>
+  </div>
+  <div class="col g16 grow">
+   <div id="wall" class="grow" style="display:grid;grid-template-columns:repeat(9,1fr);grid-auto-rows:1fr;gap:12px"></div>
+   <p class="p g" id="wallCap">43 readouts have to be read one by one.</p>
+  </div>
+ </div>
+ <p class="foot">Each tile is one vehicle (illustrative). Waymo, “Advice, not control”, Feb 17 2026; Axios, Mar 31 2026. Waymo’s numbers are for robotaxis, not trucks.</p>
+ <style>
+ .hmw{display:grid;grid-template-columns:44px 1fr;padding:14px 0;border-top:1px solid rgba(20,20,20,.15)}
+ .hmw b{font:500 14px var(--F);color:var(--grey);padding-top:3px}.hmw p{font:500 19px/1.4 var(--F);color:var(--grey)}.hmw p span{color:var(--ink)}
+ .tile{position:relative;background:#fff;border:1px solid rgba(20,20,20,.06);border-radius:8px;opacity:0;transform:scale(.96);transition:opacity .4s,transform .4s,background .6s}
+ .s.on .tile{opacity:1;transform:none}
+ .tile .num{position:absolute;left:10px;top:8px;right:8px;font:500 11px var(--F);color:#9a978f;transition:opacity .5s}
+ .tile .num b{display:block;font:400 22px var(--F);color:#B5B2AA;margin-top:22px}
+ .tile .ob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.4);opacity:0;transition:opacity .6s,transform .6s}
+ #wall.moods .tile .num{opacity:0}#wall.moods .tile .ob{opacity:1;transform:translate(-50%,-50%) scale(1)}
+ #wall.moods .tile{background:#FBFAF7}#wall.moods .tile.hero{background:rgba(233,0,117,.08);border:2px solid var(--anx)}
+ .tile .id{position:absolute;left:8px;bottom:6px;font:600 11px var(--F);color:var(--anx);opacity:0;transition:opacity .6s}#wall.moods .tile.hero .id{opacity:1}
+ </style>
+</section>
+
+<!-- 05 MARCUS -->
+<section class="s r" id="s05" data-t="2:30–3:05 · 35 s" data-say="Someone who has driven that road. A driver. Meet Marcus: eighteen years on a nine-car hauler, until his carrier’s highway runs went driverless. The hard moments — an unmapped closure, a gap in traffic — are road calls, and drivers make them. The industry agrees: Einride’s first remote operator was a former truck driver, and Starsky wanted at least five years on the road. In 2040, Marcus’s gut feeling finally has a job. The fleet is the kids. Marcus is the calm.">
+ <div class="folio"><span>05</span><span>The operator</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64">
+  <div class="col g32" style="width:880px;flex:none">
+   <h1 class="t1 rv d1"><span class="hl">This is Marcus.</span><br>18 years behind the wheel.</h1>
+   <div class="card rv d2 col g24" style="padding:32px 36px">
+    <div style="display:flex;align-items:baseline;gap:16px"><p style="font:600 26px var(--F)">Marcus Bell, 49</p><p class="p g">The Road Veteran · Lancaster, TX</p></div>
+    <p style="font:500 34px/1.25 var(--F)" class="m2">“If I can see it, I’d rather drive it myself.”</p>
+    <div style="display:grid;grid-template-columns:150px 1fr;row-gap:12px;column-gap:20px" class="p">
+     <span class="g" style="color:var(--grey)">Before</span><span class="m">Drove a 9-car hauler for 18 years. Moved to remote ops when his carrier’s highway runs went driverless.</span>
+     <span style="color:var(--grey)">Likes</span><span class="m">Clear reasons. Real controls with feel. Being trusted.</span>
+     <span style="color:var(--grey)">Dislikes</span><span class="m">Laggy video. Alarms that cry wolf.</span>
+    </div>
+   </div>
+   <p class="lead rv d3 m">In 2040, that gut feeling finally has a job. The fleet is the kids. Marcus is the calm.</p>
+  </div>
+  <div class="col g24 grow rv d3">
+   <p class="micro">Why a driver, not a dispatcher?</p>
+   <figure class="col g8"><img src="assets/einride.jpg" alt="Einride remote operator station" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px"><figcaption class="sm g">An Einride remote operator station. Image: Einride.</figcaption></figure>
+   <div class="col g16">
+    <p class="p m"><b>Road calls need road experience.</b> Dispatchers plan loads; drivers make the hard calls.</p>
+    <p class="p m"><b>The industry agrees.</b> Einride’s first remote operator was a former truck driver (2020). Starsky wanted 5+ years of driving (2017).</p>
+   </div>
+  </div>
+ </div>
+ <p class="foot">Marcus is a fictional persona from our Week 3 user research · Backup operator: Priya · Einride press release, Feb 2020 · Fortune, Feb 2017</p>
+</section>
+
+<!-- 06 THE TRUCK -->
+<section class="s c" id="s06" data-t="3:05–3:20 · 15 s" data-say="And here’s one of his kids: RS-042. A storm took down a tree. The closure isn’t on the map, there’s traffic in the middle lane, and it can’t judge the gap. Out of forty-three, how does Marcus know this one needs him?">
+ <video class="bg" data-v="seg" data-from="7" data-to="10.5" src="assets/blockade.mp4" muted playsinline preload="metadata"></video>
+ <div class="shade"></div><div class="edge an"></div>
+ <h1 class="abs rv d2 glow-a" style="left:64px;top:560px;font:900 360px/.82 var(--F);letter-spacing:-.04em">RS-042</h1>
+ <div class="abs rv d3" style="right:80px;top:560px;text-align:right"><p class="micro" style="line-height:2.4">A storm took down a fir<br>Right lane closed<br>Not on the map<br>Traffic in the middle lane<br>It can’t judge the gap</p></div>
+ <p class="abs micro" style="left:80px;bottom:72px">Weather limited Aurora’s driverless runs in Texas ~40% of the time last year (Aurora, Feb 2026).</p>
+</section>
+
+<!-- 07 RETURN SIGNAL -->
+<section class="s r" id="s07" data-t="3:20–3:50 · 30 s" data-dir="[The screen cycles Steady → Hesitant → Anxious; point at the edge glow.]" data-say="That’s Return Signal. It turns a truck’s uncertainty into a mood you can see. Steady: “I’ve got this” — AI handles it. Hesitant: “Not sure, watch me.” Anxious: “I need you” — a person takes over. Watch the edge of the screen: that glow is how Marcus feels the fleet without reading it.">
+ <div class="folio"><span>07</span><span>The solution</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="col grow g48" style="padding-top:44px">
+  <h2 class="t1 rv d1 m2" style="max-width:none">Return Signal turns uncertainty <span class="hl">into a mood you can see.</span></h2>
+  <div style="display:flex;gap:64px;align-items:flex-start;padding-top:150px">
+   <div style="display:grid;grid-template-columns:repeat(3,280px);gap:32px">
+    <div class="col g16 rv d2"><div class="orbx st"><div class="fl"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div><p style="font:400 60px/1 var(--F);margin-top:12px">Steady</p><p class="p" style="font-size:22px">“I’ve got this.”</p><p class="p g">AI handles it. Every 8 s.</p></div>
+    <div class="col g16 rv d3"><div class="orbx he"><div class="fl"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div><p style="font:400 60px/1 var(--F);margin-top:12px">Hesitant</p><p class="p" style="font-size:22px">“Not sure. Watch me.”</p><p class="p g">Every 4 s.</p></div>
+    <div class="col g16 rv d4"><div class="orbx an"><div class="fl"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div><p style="font:400 60px/1 var(--F);margin-top:12px">Anxious</p><p class="p" style="font-size:22px">“I need you.”</p><p class="p" style="color:var(--anx)">A person takes over. Every 1.8 s.</p></div>
+   </div>
+   <div class="col g16 grow rv d3" style="margin-top:-150px">
+    <div class="ifw" style="width:800px;height:450px"><iframe id="if07" data-src="console2/index.html" title="Return Signal console" style="transform:scale(.41667)"></iframe></div>
+    <p class="p g m2">The mood shifts at the edge of the screen before a request arrives, so Marcus is primed, not startled.</p>
+   </div>
+  </div>
+ </div>
+ <p class="foot">Beller et al. 2013 · Figalová et al. 2022 · colour never works alone: every mood also has a word and its own pulse speed</p>
+</section>
+
+<!-- 08 THE SCREEN -->
+<section class="s r" id="s10a" data-t="3:50–4:10 · 20 s" data-say="RS-042 is glowing raspberry. But before Marcus answers, there’s a second question: is he ready? He’s been watching forty-three trucks all shift. So he wears a Muse 2 headband. It reads him, never the truck. NASA used this ratio, beta over alpha plus theta, to decide when to hand control between a pilot and the autopilot. We compare it with Marcus’s own calm baseline. Near it, he’s ready. If it drifts, and a second reading agrees, he’s overloaded.">
+ <div class="folio"><span>10</span><span>The headset</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64" style="align-items:center">
+  <div class="col g32" style="width:620px;flex:none">
+   <h2 class="t1 rv d1" style="font-size:76px">A headband that reads <span class="hl">Marcus, never the truck.</span></h2>
+   <p class="lead rv d2 m2" style="font-size:22px">Before he answers, one question: is he ready? A Muse 2 compares his brainwaves with 60 calm seconds he records at the start of his shift.</p>
+  </div>
+  <div class="card rv d2" style="flex:1;height:640px;padding:44px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px">
+   <div class="col g24"><p class="micro">1 · Sense</p><div id="bands" style="flex:1;display:flex;align-items:flex-end;gap:14px"></div><p class="p g">Muse 2 · four sensors on the forehead and behind the ears</p></div>
+   <div class="col g24 vr"><p class="micro">2 · Analyze</p><div class="col g16" style="flex:1;justify-content:center"><p style="font:400 46px/1 var(--F)">β / (α + θ)</p><p class="p g">engagement index</p><p id="zval" style="font:400 72px/1 var(--F);letter-spacing:-.02em;font-variant-numeric:tabular-nums">0.50</p><div style="position:relative;height:14px;border-radius:7px;background:linear-gradient(in oklch 90deg,#E90075,#855FFF 30%,#118F84 50%,#855FFF 70%,#E90075);opacity:1"><div style="position:absolute;inset:0;border-radius:7px;background:rgba(246,244,238,.72)"></div><div style="position:absolute;left:36.7%;width:26.6%;top:0;bottom:0;border-radius:7px;box-shadow:inset 0 0 0 2px #118F84"></div><div id="zdot" style="position:absolute;top:-5px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#40C7A5;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:all .8s"></div></div><div style="display:flex;justify-content:space-between" class="p g"><span>lower</span><span>his baseline</span><span>higher</span></div><p class="p" id="z2" style="padding-top:12px;border-top:1px solid #E6E3DA">Second signal · frontal θ <b>steady</b></p></div><p class="p g">NASA Langley, Pope et al. 1995</p></div>
+   <div class="col g24 vr"><p class="micro">3 · Adapt</p><div class="col g16" style="flex:1;justify-content:center"><div class="adp" data-k="ready"><i style="background:#118F84"></i><b>Ready</b><span>Near his baseline. The request opens as usual.</span></div><div class="adp" data-k="over"><i style="background:linear-gradient(in oklch 90deg,#855FFF,#E90075)"></i><b>Overloaded</b><span>It drifts, and frontal θ agrees. The screen asks less.</span></div></div><p class="p g">Live in the prototype: Muse 2 → Mind Monitor → our loop → the console.</p></div>
+  </div>
+ </div>
+ <style>.adp{display:grid;grid-template-columns:16px 1fr;column-gap:12px;row-gap:2px;padding:18px;border-radius:12px;background:#F6F4EE;opacity:.4;transition:opacity .5s}.adp.on{opacity:1;box-shadow:inset 0 0 0 2px #141414}.adp i{width:14px;height:14px;border-radius:50%;margin-top:6px}.adp b{font:600 22px var(--F)}.adp span{grid-column:2;font:500 16px var(--F);color:var(--grey)}
+ #bands div{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;font:600 18px var(--F)}#bands b{display:block;width:100%;border-radius:8px;transition:height .6s cubic-bezier(.2,.8,.2,1)}</style>
+</section>
+<section class="s r" id="s10" data-t="4:10–4:30 · 20 s" data-dir="[The screen runs: check-in → default → overloaded. Click a chip to hold one.]" data-say="Here’s what each one does. First, a check-in: ready to review? A three-second countdown he can cancel. If he’s near his baseline, he gets the default: every tag, three options, and the ghost path for the one he’s on. If he’s overloaded, the screen does what HCI research recommends under high workload. It declutters: only the blockage and the car ahead stay tagged. It still cues: the options and the ghost path stay, so he sees each move before he makes it. And it helps: the truck opens the most useful camera. The headset changes how he’s asked, never what he decides.">
+ <div class="folio"><span>11</span><span>What the headset changes</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64" style="align-items:center">
+  <div class="col g32" style="width:520px;flex:none">
+   <h2 class="t1 rv d1" style="font-size:76px">Calm enough <span class="hl">to calm it.</span></h2>
+   <p class="lead rv d2 m2" style="font-size:22px">It changes how he is asked, never what he decides.</p>
+   <div class="col g16 rv d3" id="hsteps">
+    <div class="hs" data-k="checkin"><b>Check-in</b><span>“Ready to review?” A 3-second countdown he can cancel.</span></div>
+    <div class="hs" data-k="default"><b>Default</b><span>Near his baseline: every tag, three options, and the ghost path for the one he is on.</span></div>
+    <div class="hs" data-k="over"><b>Overloaded</b><span><em>Declutter:</em> only the blockage and the car ahead stay tagged, without the small print. <em>Cue:</em> the options and the ghost path stay, so he still sees each move before he makes it. <em>Help:</em> the truck opens the best camera.</span></div></div>
+  </div>
+  <div class="col g16 rv d2" style="flex:none">
+   <div class="chips" id="hchips"><button class="chip" data-k="checkin">1 · Check-in</button><button class="chip" data-k="default">2 · Default</button><button class="chip" data-k="over">3 · Overloaded</button></div>
+   <div class="ifw" style="width:1216px;height:684px"><iframe id="if10" data-src="console2/index.html" title="Return Signal console" style="transform:scale(.63333)"></iframe></div>
+  </div>
+ </div>
+ <p class="foot">Adaptation strategies for high workload: decluttering, visual cueing, context help (Fraunhofer FKIE, HCI International 2020) · decluttering sped responses by 25% (St. John et al., Human Factors 2005) · Pope et al. 1995</p>
+ <style>
+ .hs{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:14px 0;border-top:1px solid rgba(20,20,20,.15);opacity:.4;transition:opacity .4s}
+ .hs.on{opacity:1}.hs b{font:600 18px var(--F)}.hs span{font:500 17px/1.45 var(--F);color:var(--grey)}.hs em{font-style:normal;color:#141414}
+ </style>
+</section>
+<section class="s r" id="s08" data-t="4:30–4:55 · 25 s" data-dir="[The console steps through the options by itself. Point at the numbers as you name them.]" data-say="He’s ready, so he opens it. He doesn’t drive the truck from far away; a delayed video link is too risky at highway speed. He decides for it, and the screen asks one question in four places. One: the island says what the truck is doing, in its mood colour. Two: the options grow out of his side of the frame, because they’re his controls. Three: the co-pilot’s pick is only a faint tag, never pre-selected, so he looks first. Four: as he moves through the options, the ghost path shows the truck’s real footprint for each one.">
+ <div class="folio"><span>08</span><span>The question</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64" style="align-items:center">
+  <div class="col g32" style="width:520px;flex:none">
+   <h2 class="t1 rv d1" style="font-size:72px">He doesn’t drive it. <span class="hl">He decides for it.</span></h2>
+   <div class="col rv d3" id="anat">
+    <div class="an4" data-k="0"><b>1</b><p><span>Island.</span> What the truck is doing, in its mood colour. A Live Activity, never a black alarm bar.</p></div>
+    <div class="an4" data-k="1"><b>2</b><p><span>Options.</span> They grow out of his side of the frame: his controls, not objects on the road.</p></div>
+    <div class="an4" data-k="2"><b>3</b><p><span>Co-pilot pick.</span> A faint tag, never pre-selected, so he looks first.</p></div>
+    <div class="an4" data-k="3"><b>4</b><p><span>Ghost path.</span> The truck’s real footprint for the option he is on. Dotted while it is only a suggestion.</p></div>
+   </div>
+  </div>
+  <div class="ifw rv d2" style="width:1216px;height:684px;overflow:visible"><div style="position:absolute;inset:0;border-radius:14px;overflow:hidden"><iframe id="if08" data-src="console2/index.html" title="Return Signal console" style="transform:scale(.63333)"></iframe></div>
+   <i class="pin" style="left:388px;top:28px">1</i><i class="pin" style="left:-44px;top:272px">2</i><i class="pin" style="left:304px;top:272px">3</i><i class="pin" style="left:560px;top:560px">4</i></div>
+ </div>
+ <p class="foot">Endsley &amp; Kiris 1995 (out-of-the-loop) · GitHub Copilot ghost text, Gmail Smart Compose · Apple Live Activities · Waymo, “Fleet response”, 2024 · RESEARCH page, sections 31–34</p>
+ <style>
+ .an4{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 0;border-top:1px solid rgba(20,20,20,.15);opacity:.45;transition:opacity .4s}.an4.on{opacity:1}
+ .an4 b,.pin{width:28px;height:28px;border-radius:50%;background:#141414;color:#fff;font:600 15px/28px var(--F);text-align:center;font-style:normal}
+ .an4 p{font:500 18px/1.45 var(--F);color:var(--grey)}.an4 p span{color:#141414}
+ .pin{position:absolute;z-index:2;box-shadow:0 0 0 3px #fff;transition:transform .3s}.pin.on{transform:scale(1.25)}
+ </style>
+</section>
+
+<!-- 09 THE WHEEL -->
+<section class="s r" id="s09" data-t="4:55–5:15 · 20 s" data-dir="[Three beats, follow the box on the wheel.]" data-say="Then he answers with his hands. The pad moves between the options; only the options move. He holds OK for two seconds: the trim, the path and the ring fill in his colour, chartreuse, and he can still let go. And watch the island: raspberry while the truck asks, lilac once Marcus takes over, then teal, steady, moving left. Chartreuse never lights the truck; it only marks his decision.">
+ <div class="folio"><span>09</span><span>The answer</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g48" style="align-items:center">
+  <div class="col g24" style="flex:none">
+   <h2 class="t2 rv d1">His experience lives <span class="hl">in his hands.</span></h2>
+   <div class="ifw rv d2" style="width:1216px;height:684px"><iframe id="if09" data-src="console2/index.html" title="Return Signal console" style="transform:scale(.63333)"></iframe></div>
+   <div class="lgrow p rv d3"><span class="lg"><i style="background:radial-gradient(circle at 50% 30%,#FFD9E8,#FF5EA8 55%,#E90075)"></i>Truck asks</span><b>→</b><span class="lg"><i style="background:radial-gradient(circle at 50% 30%,#FFF7ED,#AD9CFF 55%,#855FFF)"></i>He takes over</span><b>→</b><span class="lg"><i style="background:radial-gradient(circle at 50% 30%,#E8FFF2,#93FFD2 55%,#118F84)"></i>Steady</span><span class="lg" style="margin-left:28px;padding-left:28px;border-left:1px solid rgba(20,20,20,.2)"><i style="background:#C8FF72;border-radius:4px;box-shadow:inset 0 0 0 1px #9ab84a"></i>His decision: trim, path, ring</span></div>
+  </div>
+  <div class="col g24 grow rv d2" style="align-items:center">
+   <div style="position:relative;width:540px;height:540px">
+    <video id="wvid" muted playsinline loop preload="auto" style="width:540px;height:540px;display:block;filter:drop-shadow(0 24px 30px rgba(0,0,0,.25))"><source src="assets/wheel_a.webm" type="video/webm"><source src="assets/wheel_c.mp4" type="video/mp4"></video>
+    <div id="wbox" style="position:absolute;border:4px solid #141414;border-radius:22px;transition:all .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 0 6px rgba(231,245,156,.9)"></div>
+   </div>
+   <div class="col g8" style="width:540px"><p id="wct" style="font:500 34px/1.15 var(--F)"></p><p id="wcd" class="p g"></p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 10a THE HEADSET (intro) -->
+
+
+<!-- 10 THE HEADSET -->
+
+
+<!-- 11 LIVE DEMO -->
+<section class="s c" id="s11" data-t="5:15–6:25 · 1 min 10 s" data-dir="[Switch to Unreal + wheel, wearing the Muse. Say only three lines. When the truck turns Steady, pause 3 seconds.]" data-say="Let’s help RS-042.   (truck stops) “It needs me.”   (check-in) “First — am I ready?”   (pick the co-pilot option) “Move left.”">
+ <div class="edge an"></div>
+ <h1 class="abs rv d1" style="left:72px;top:300px;font:900 240px/.85 var(--F);letter-spacing:-.03em">Let’s help</h1>
+ <h1 class="abs rv d2 glow-a" style="left:72px;top:520px;font:900 240px/.85 var(--F);letter-spacing:-.03em">RS-042.</h1>
+ <p class="abs micro" style="left:80px;top:80px">Live · Unreal Engine 5.7 · Muse 2 · RS-W1 wheel</p>
+ <p class="abs micro" style="right:80px;bottom:72px;opacity:.5">Backup: the console on slide 08</p>
+</section>
+
+<!-- 12 RESEARCH ARC -->
+<section class="s r" id="s12" data-t="6:25–6:50 · 25 s" data-dir="[Hover the points left to right as you talk.]" data-say="Quickly, how I got here. It started narrow: a dispatcher tool, then user types, where Marcus first appears. Then it went wide: a mind map, worlding boards, six emotions, a pastel palette, text-heavy screens. Then it narrowed again: thirty cab controls down to one wheel, an information architecture around one operator and one handoff. Three moods, one check-in, one wheel.">
+ <div class="folio"><span>12</span><span>Behind it</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="col grow" style="padding-top:44px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end"><h2 class="t2 rv d1" style="font-size:52px"><span class="hl">Narrow, then wide, then narrow again.</span></h2><p class="p g rv d1">Hover a point to open that week’s work.</p></div>
+  <div id="arcCard" class="grow" style="position:relative;margin-top:24px"></div>
+  <svg id="arc" viewBox="0 0 1792 220" style="width:1792px;height:220px;overflow:visible;flex:none"></svg>
+ </div>
+ <p class="foot">Dropped on the way in: backhaul agent · dispatcher as the user · 6 emotions → 3 moods · pastel palette · mouse and cards → wheel</p>
+ <style>
+ #arc .lens{fill:var(--hi);opacity:.55}#arc .ax{stroke:#141414;stroke-width:1.5}
+ #arc .pt{cursor:pointer}#arc .pt circle{fill:#fff;stroke:#141414;stroke-width:2;transition:fill .2s}
+ #arc .pt.on circle{fill:#141414}#arc .pt text{font:500 14px var(--F);fill:#6E6C66;text-anchor:middle}#arc .pt.on text{fill:#141414;font-weight:600}
+ #arc .ph{font:600 13px var(--F);fill:#141414;letter-spacing:.12em;text-anchor:middle}
+ .acard{position:absolute;inset:0;display:flex;gap:64px;align-items:center;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none}
+ .acard.on{opacity:1;transform:none}
+ .ac-t{width:380px;flex:none}.ac-t b{font:400 44px/1.08 var(--F);letter-spacing:-.01em}.ac-t p:last-child{font:500 18px/1.45 var(--F);color:#6E6C66}
+ .ac-v{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+ .ac-card{background:#fff;border-radius:12px;padding:22px 24px}
+ .ac-row{display:grid;grid-template-columns:200px 1fr;gap:16px;padding:12px 0;border-top:1px solid rgba(20,20,20,.12);font:500 17px var(--F)}.ac-row span{color:#6E6C66}
+ .ac-tag{align-self:flex-start;padding:6px 14px;border-radius:14px;font:600 15px var(--F)}
+ #arcHint{position:absolute;left:0;bottom:12px;transition:opacity .3s}
+ .xpl{width:100%;height:auto}.s.on .xpl .parts *{stroke-dasharray:1400;stroke-dashoffset:1400;animation:xdraw 2.4s ease forwards}.s.on .xpl .led{stroke-dasharray:2 9;stroke-dashoffset:0;animation:none}@keyframes xdraw{to{stroke-dashoffset:0}}
+ </style>
+</section>
+
+<!-- 13–15 DECISIONS -->
+<section class="s r dec" id="s13" data-t="6:50–7:15 · 25 s" data-dir="[Hover a crossed-out option to show what it looked like.]" data-say="Remember the three moods? Here’s how we got there. Research said three things: show the doubt, don’t hide it; a few light states at the edge help takeovers without adding workload; and hue tells which feeling, while speed tells how strong. We tried text labels, six emotions, a pastel palette, traffic-light red. What survived is three moods plus No signal, the same four states as the light study. Each mood answers one question: who acts?"></section>
+<section class="s r dec" id="s15" data-t="7:15–7:40 · 25 s" data-dir="[Hover a crossed-out option to show what it looked like.]" data-say="Then, why the headset works the way you saw. Remote operators start behind: they need longer to build a picture of the scene. Consumer headsets are noisy, and brain readings don’t carry over from one person to another. We tried no check, a ready button, all-day monitoring. What survived is a check-in only at each handoff, measured against his own baseline. Two signals must agree, so one blink can’t change his screen. And his OK always decides."></section>
+<section class="s r dec" id="s14" data-t="7:40–8:05 · 25 s" data-dir="[Hover a crossed-out option to show what it looked like.]" data-say="And how he answers. Today’s remote helpers advise; the vehicle drives. And touchscreens pull a driver’s eyes off the road. We tried remote driving, air gestures, mouse and cards, a copy of the whole cab. A wheel survived, because holding one already means ‘this vehicle is mine.’ A few buttons, each its own shape, so he finds them by touch. And OK needs a two-second hold, so the safe answer is a deliberate one."></section>
+
+<style>
+.dec{padding-right:0}
+.dec .dwrap{display:flex;flex:1;margin:-44px 0 -40px 0}
+.dec .dl{flex:1;display:flex;flex-direction:column;padding:44px 72px 40px 0}
+.dec .dpanel{width:660px;flex:none;background:var(--hi);display:flex;flex-direction:column;gap:24px;padding:112px 64px 48px}
+.dec .why3{padding:12px 0;border-top:1px solid rgba(20,20,20,.18)}.dec .why3 b{display:block;font:600 19px/1.3 var(--F)}.dec .why3 span{display:block;font:500 16px/1.4 var(--F);color:#3d3c37}
+.dec .rph{margin:8px 0 0;display:flex;gap:20px;align-items:flex-end}.dec .rph img{display:block;width:220px;height:220px;object-fit:cover;border-radius:8px;flex:none}.dec .rph figcaption{font:500 15px/1.45 var(--F);color:var(--grey);max-width:34ch}
+.dec .dpanel h3{font:500 52px/1.05 var(--F);letter-spacing:-.02em}.dec .dpanel .why2{font:500 19px/1.45 var(--F);max-width:40ch}
+.dec .dres{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:32px}
+.dec .dres b{display:block;font:500 22px/1.25 var(--F);margin-bottom:8px}.dec .dres span{font:500 16px/1.45 var(--F);color:var(--grey)}
+.dec .rimg{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:620px}.dec .rimg img{width:100%;height:200px;object-fit:cover;object-position:top;border-radius:8px;display:block}
+.dec .ddrop{display:flex;flex-wrap:wrap;gap:14px 34px}
+.dec .opt{font:400 34px/1.15 var(--F);color:#9A978F;opacity:0;transition:opacity .4s}
+.dec .opt span{position:relative}.dec .opt span::after{content:"";position:absolute;left:0;top:54%;height:2px;width:0;background:var(--anx);transition:width .5s;transition-delay:inherit}
+.dec.on .opt{opacity:1}.dec.on .opt span::after{width:100%}
+.dec .opt[data-img]{cursor:zoom-in}.dec .opt[data-img]::after{content:" ↗";font-size:18px}
+.dec .rule2{font:500 18px/1.35 var(--F);padding:10px 0;border-top:1px solid rgba(20,20,20,.18)}
+</style>
+
+
+<!-- 16 ANSWER -->
+<section class="s c" id="s16" data-t="8:05–8:45 · 40 s" data-dir="[The logo loop draws on the last line. Hold 2 seconds before “thank you”.]" data-say="So, when should AI handle it? The steady moments: AI. The hesitant ones: AI, with you watching. The anxious ones stay with a person. When machines start to feel, our job isn’t just to control them. It’s to take care of them.">
+ <video class="bg" data-v="seg" data-from="15.2" data-to="21.5" src="assets/blockade.mp4" muted playsinline preload="metadata"></video>
+ <div class="shade"></div><div class="edge st"></div>
+ <p class="abs rv d1" style="left:80px;top:470px;font:500 56px var(--F)">The steady moments,</p>
+ <h1 class="abs rv d1 glow-s" style="left:72px;top:540px;font:900 190px/.9 var(--F)">AI.</h1>
+ <p class="abs rv d3" style="left:980px;top:470px;font:500 56px var(--F)">The anxious ones,</p>
+ <h1 class="abs rv d3 glow-a" style="left:972px;top:540px;font:900 190px/.9 var(--F)">a person.</h1>
+ <p class="abs rv d2" style="left:80px;top:770px;font:500 28px var(--F);opacity:.85">The hesitant ones: AI, with you watching.</p>
+ <svg class="abs" viewBox="0 0 120 120" style="right:80px;top:70px;width:110px;height:110px"><circle class="loop" cx="60" cy="60" r="44" fill="none" stroke="#F4F2EC" stroke-width="16" stroke-dasharray="230 400" transform="rotate(-62 60 60)"/><circle cx="96" cy="23" r="9" fill="#855FFF" class="dot"/></svg>
+ <p class="abs micro rv d5" style="left:80px;bottom:72px">When machines start to feel, our job isn’t just to control them. It’s to take care of them.</p>
+ <style>.loop{stroke-dashoffset:230}.s.on .loop{animation:loopd 2.6s 3.2s ease forwards}@keyframes loopd{to{stroke-dashoffset:0}}.dot{opacity:0}.s.on .dot{animation:pop .5s 5.6s forwards}</style>
+</section>
+
+<!-- 17 THANKS -->
+<section class="s r" id="s17" data-t="8:45–8:50 · 5 s" data-say="Thank you.">
+ <div class="col grow" style="justify-content:space-between;padding:96px 0 0">
+  <img src="assets/logo.png" alt="Return Signal mark" class="rv d1" style="width:220px;mix-blend-mode:multiply">
+  <div class="col g32"><h1 class="rv d2" style="font:500 160px/1 var(--F);letter-spacing:-.03em">Thank you.</h1><p class="p g rv d3">Amanda Wan · amandawan.com · Machine Interactions, ArtCenter · Fall 2026</p></div>
+ </div>
+</section>
+
+<!-- BACKUP -->
+<section class="s r" id="sb1" data-t="Backup · Q&amp;A" data-say="If someone asks how Marcus gets more detail: truck details stay one press away — load, health, link, next handoff. They’re hidden by default so the decision screen stays about one question.">
+ <div class="folio"><span>Backup</span><span>More, only when he asks</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64" style="align-items:center">
+  <div class="col g24" style="width:520px;flex:none">
+   <h2 class="t1" style="font-size:72px">More, only <span class="hl">when he asks.</span></h2>
+   <p class="lead m2" style="font-size:22px">Truck details sit one press away: load, health, link and the next handoff. Hidden by default, so the decision screen keeps one question.</p>
+  </div>
+  <div class="ifw" style="width:1216px;height:684px"><iframe id="ifb1" data-src="console2/index.html" title="Return Signal console with truck details" style="transform:scale(.63333)"></iframe></div>
+ </div>
+</section>
+
+<!-- BACKUP 2: material -->
+<section class="s r" id="sb2" data-t="Backup · Q&amp;A" data-say="If someone asks why silicone: it’s a second skin between Marcus and the system. It’s translucent, so the light comes from inside the material. It had to be squishy enough to calm a hand, but not so soft that a button disappears under the thumb. We compared three hardness levels, and Mold Star 20T balanced them. And that’s the tension we kept on purpose: a comforting material can still be part of a system that watches you. The goal isn’t to make that feel softer. It’s to make it visible.">
+ <div class="folio"><span>Backup</span><span>Why silicone</span><span>Return Signal — Final review, Fall 2026</span></div>
+ <div class="bd g64" style="align-items:center">
+  <div class="col g32" style="width:540px;flex:none">
+   <h2 class="t1" style="font-size:68px">Silicone as<br><span class="hl">a second skin.</span></h2>
+   <div class="col">
+    <div class="hmw"><b>01</b><p><span>Light from inside.</span> The translucent rim diffuses the LEDs, so the light comes from inside the material.</p></div>
+    <div class="hmw"><b>02</b><p><span>Soft, but a button stays a button.</span> Squishy enough to calm a hand, not so soft that a button disappears under the thumb. Sensors under the grips measure the squeeze.</p></div>
+    <div class="hmw"><b>03</b><p><span>Care meets control.</span> A comforting material can still be part of a system that watches you. The aim is not to make that softer, but visible.</p></div>
+   </div>
+  </div>
+  <div class="col g24" style="flex:1;min-width:0"><div id="xplB"></div><div class="col g12"><p class="micro">Three hardness levels · Mold Star 20T balanced them</p><div class="hard">
+   <div><b>Soft</b><i>Shore 00-30 · Ecoflex 00-30</i><span>Lovely squeeze, but a button loses its shape.</span></div>
+   <div class="on"><b>Medium soft <em>chosen</em></b><i>Shore 10–20A · Mold Star 20T</i><span>A button you can find, detail that holds. Mixes 1:1, cures fast; tears more easily than Dragon Skin 10.</span></div>
+   <div><b>Medium firm</b><i>Shore 30A+ · Sorta-Clear</i><span>Clearest for the ring, but thicker to pour and slower to cure.</span></div></div></div></div>
+ </div>
+ <p class="foot">“Material as Meaning: Silicone as a Second Skin”, “Material: Critical Matter” and the silicone hardness study, Return Signal research, Nov 2026 · RS-W1 exploded view</p>
+</section>
+
+</div>
+
+<div id="ui"><button id="home" aria-label="Back to the first slide">⟲ Start</button><button id="count" aria-label="Jump to a slide"></button><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><button id="nbtn">Script (N)</button><button id="fs">Full screen</button></div>
+<div id="notes" aria-live="polite"></div>
+<div id="jump" hidden><div id="jlist"></div></div>
+<div id="peek"><img alt=""><p></p></div>
+
+<script>
+{
+const S=[...document.querySelectorAll('.s')];let cur=0;
+const stage=document.getElementById('stage');
+function fit(){const ph=matchMedia('(pointer:coarse)').matches&&(innerWidth<900||innerHeight>innerWidth);document.body.classList.toggle('phone',ph);
+ if(ph){const k=innerWidth/1920;stage.style.left='0';stage.style.transform=`scale(${k})`;document.body.style.setProperty('--sh',Math.round(1080*k)+'px');}
+ else{stage.style.left='';const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${k})`;}}
+addEventListener('resize',fit);fit();
+const ORB=(c,s)=>`<div class="orbx ${c}" style="--s:${s}px"><div class="fl"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div></div>`;
+const idx=id=>S.findIndex(s=>s.id===id);
+
+function startAt(v,t){const go=()=>{try{v.currentTime=t}catch(e){}v.play().catch(()=>{})};if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});}
+/* ================= the prototype console, in iframes ================= */
+const IF={};['07','08','09','10','b1'].forEach(k=>IF[k]=document.getElementById('if'+k));
+function send(k,m){const f=IF[k];if(!f.getAttribute('src')){if(m.cmd==='stop')return;f.src=f.dataset.src;f.addEventListener('load',()=>setTimeout(()=>f.contentWindow.postMessage(m,'*'),400),{once:true});return;}try{f.contentWindow.postMessage(m,'*')}catch(e){}}
+/* 07 */
+let m07=null;function run07(){const O=['steady','hesitant','anxious'];let i=0;send('07',{cmd:'mood',m:'steady'});clearInterval(m07);m07=setInterval(()=>{i=(i+1)%3;send('07',{cmd:'mood',m:O[i]})},5000);}
+/* 09: three beats, synced to the wheel video */
+const wv=document.getElementById('wvid'),wbox=document.getElementById('wbox'),wct=document.getElementById('wct'),wcd=document.getElementById('wcd');
+const WS=540/1200,BOX={pad:[280,608,120],ok:[928,628,96]};
+const BEAT=[[0,6,'pad','4-way pad','Only the options move.'],[6,8,'ok','Hold OK','Two seconds. The path and the ring fill together, and he can still let go.'],[8,9.2,'ok','Sent','The truck checks his guidance. Nothing moves until it accepts.'],[9.2,99,'ok','Moving left','The truck is steady again. The ring rests.']];
+let b09='',sel09=-1,last09='';
+function tick09(){const t=wv.currentTime,B=BEAT.find(b=>t>=b[0]&&t<b[1])||BEAT[0];
+ if(t<6){const s=t<4.8?Math.floor(t/1.2)%3:0;if(s!==sel09||last09!=='propose'){sel09=s;send('09',{cmd:'set',ph:'propose',sel:s});}last09='propose';}
+ else if(t<8){send('09',{cmd:'set',ph:'holding',hold:Math.min(1,(t-6)/2)});last09='holding';}
+ else if(t<9.2){if(last09!=='checking')send('09',{cmd:'set',ph:'checking'});last09='checking';}
+ else{if(last09!=='resolved')send('09',{cmd:'set',ph:'resolved'});last09='resolved';}
+ const key=B[3];if(key!==b09){b09=key;wct.textContent=B[3];wcd.textContent=B[4];const [x,y,s]=BOX[B[2]];Object.assign(wbox.style,{left:(x*WS-s/2)+'px',top:(y*WS-s/2)+'px',width:s+'px',height:s+'px'});}}
+/* 10a: the loop, animated */
+let lp=null;const BANDS=[['δ'],['θ'],['α'],['β'],['γ']];
+/* one arc around the colour wheel: steady teal → hesitant purple → anxious pink (oklch = travels round the wheel, not through grey) */
+const MARC=t=>{t=Math.max(0,Math.min(1,t));return t<.5?`color-mix(in oklch, #855FFF ${(t*200).toFixed(0)}%, #118F84)`:`color-mix(in oklch, #E90075 ${((t-.5)*200).toFixed(0)}%, #855FFF)`;};
+document.getElementById('bands').innerHTML=BANDS.map((b,i)=>`<div><b style="background:linear-gradient(in oklch 180deg, ${MARC(i/5)}, ${MARC((i+1)/5)});height:40px"></b>${b[0]}</div>`).join('');
+function runLoop(){let k=0;const step=()=>{const over=k%2===1,base=over?[.5,.85,.35,.9,.4]:[.45,.4,.75,.6,.35];
+ const v=base.map(x=>x+(Math.random()-.5)*.06);document.querySelectorAll('#bands b').forEach((b,i)=>b.style.height=Math.round(v[i]*300)+'px');
+ const idx=v[3]/(v[1]+v[2]),z=document.getElementById('zdot');document.getElementById('zval').textContent=idx.toFixed(2);z.style.left=Math.max(3,Math.min(97,(idx-.2)/.6*100))+'%';z.style.background=MARC(Math.abs(idx-.5)/.3);document.querySelector('#z2 b').textContent=over?'rising':'steady';
+ document.querySelectorAll('#s10a .adp').forEach(a=>a.classList.toggle('on',a.dataset.k===(over?'over':'ready')));k++;};step();clearInterval(lp);lp=setInterval(step,3000);}
+
+/* ---------- edge aura: the same living aura as the console (glimm lightness band: lightest at the edge → mid → deep → clear) ---------- */
+{const MC={st:['#118F84','#93FFD2','#E8FFF2',8],he:['#855FFF','#AD9CFF','#FFF7ED',4],an:['#E90075','#FF5EA8','#FFD9E8',1.8]};
+ const hx=a=>Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
+ const B=[[12,102,40,18,1],[36,102,30,12,1],[56,102,44,20,1],[77,102,30,13,1],[92,102,40,18,1],[-1,82,6,34,1],[101,82,6,34,1],[-1,45,4,30,.8],[101,45,4,30,.8],[20,-1,40,5,.6],[50,-1,46,4,.55],[84,-1,40,5,.6]];
+ const E=[...document.querySelectorAll('.edge')].map(el=>{const k=['st','he','an'].find(c=>el.classList.contains(c));const c=MC[k];el.style.boxShadow=`inset 0 0 0 1.5px ${c[2]}e6`;
+  return {el,c,bl:B.map(b=>({b,p:[0,1,2].map(()=>Math.random()*6.283),f:[.55+Math.random()*.8,.35+Math.random()*.9,.8+Math.random()*1.1]}))};});
+ const t0=performance.now();let last=0;
+ (function tick(now){requestAnimationFrame(tick);if(now-last<33)return;last=now;
+  E.forEach(({el,c,bl})=>{if(!el.closest('.s.on'))return;const [D,M,Li,per]=c,t=(now-t0)/1000*2*Math.PI/Math.max(per,1.8);
+   el.style.background=bl.map(({b:[x,y,w,h,k],p,f})=>{const n1=.6*Math.sin(t*f[0]+p[0])+.4*Math.sin(t*f[1]*1.7+p[1]),n2=Math.sin(t*f[2]*.8+p[2]);
+    const al=(y>100||y<0)?3.5*Math.sin(t*f[1]*.5+p[2]):0,up=(x<0||x>100)?4*Math.sin(t*f[0]*.6+p[1]):0,kk=k*(.58+.42*n1);
+    return `radial-gradient(${(w*(1+.22*n2)).toFixed(1)}% ${(h*(1+.38*n1)).toFixed(1)}% at ${(x+al).toFixed(1)}% ${y+up}%, ${Li}${hx(.95*kk)} 0%, ${M}${hx(.8*kk)} 22%, ${D}${hx(.32*kk)} 55%, transparent 100%)`}).join(',');});})(t0);}
+/* 08: anatomy, one part at a time */
+let anT=null;function anatRun(){let k=0;const A=[...document.querySelectorAll('#anat .an4')],P=[...document.querySelectorAll('#s08 .pin')];const st=()=>{A.forEach((a,i)=>a.classList.toggle('on',i===k%4));P.forEach((a,i)=>a.classList.toggle('on',i===k%4));k++;};clearInterval(anT);st();anT=setInterval(st,3200);}
+/* 10: check-in → default → overloaded */
+let auto10=[];const hchips=[...document.querySelectorAll('#hchips .chip')],hsteps=[...document.querySelectorAll('#hsteps .hs')];
+function mark10(k){hchips.forEach(c=>c.classList.toggle('on',c.dataset.k===k));hsteps.forEach(c=>c.classList.toggle('on',c.dataset.k===k));}
+function clr10(){auto10.forEach(clearTimeout);auto10=[];}
+function run10(){clr10();mark10('checkin');send('10',{cmd:'checkin',state:'ready'});auto10.push(setTimeout(()=>mark10('default'),3600));
+ auto10.push(setTimeout(()=>{mark10('over');send('10',{cmd:'checkin',state:'overloaded'})},9000));auto10.push(setTimeout(run10,17500));}
+hchips.forEach(c=>c.onclick=e=>{e.stopPropagation();clr10();const k=c.dataset.k;mark10(k);send('10',k==='checkin'?{cmd:'checkin',state:'ready'}:k==='default'?{cmd:'set',ph:'propose'}:{cmd:'checkin',state:'overloaded'})});
+
+/* ================= 03 ================= */
+const memPct=document.getElementById('memPct'),memOrb=document.getElementById('memOrb');let memT0=0,memCls='';
+function memTick(now){const T=(now-memT0)/1000%11,u=Math.min(1,Math.max(0,(T-.8)/8)),e=u*u*(3-2*u);const pct=Math.round(92-74*e);memPct.textContent=pct+'%';
+ const w=memOrb.parentElement.offsetWidth-56;memOrb.style.left=(e*w)+'px';const c=e<.34?'st':e<.67?'he':'an';if(c!==memCls){memCls=c;memOrb.innerHTML=ORB(c,56);}}
+{const W=[['Normal car','you drive',-0.60,-0.23],['Self-driving','steers and brakes itself',0.18,-0.35],['Self-driving + “Iris”','name, gender, voice',0.41,0.39]];const box=document.getElementById('waytz');
+ [['Trust in the car'],['Calm in the crash']].forEach((h,c)=>{const wz=document.createElement('div');wz.className='wz';wz.innerHTML=`<p class="wzt">${h[0]}</p>`;
+  W.forEach((w,r)=>{const val=w[2+c],pct=Math.abs(val)*80;wz.insertAdjacentHTML('beforeend',`<div class="wzrow"><div class="lab"><div>${w[0]}<span>${w[1]}</span></div><div class="num ${r===2?'hi':'lo'}">${val>0?'+':'−'}${Math.abs(val).toFixed(2)}</div></div><div class="wzbar"><div class="ax"></div><div class="br ${r===2?'hi':''}" data-w="${Math.abs(val)*75}%" style="${val<0?'right:50%':'left:50%'}"></div></div></div>`)});
+  wz.insertAdjacentHTML('beforeend','<div class="wzleg"><span>← less</span><span>0 = average</span><span>more →</span></div>');box.appendChild(wz);});}
+function bars(on){document.querySelectorAll('#waytz .br').forEach((b,i)=>{b.style.transitionDelay=(1.6+i*.12)+'s';b.style.width=on?b.dataset.w:'0'})}
+
+/* ================= 04 wall ================= */
+{const w=document.getElementById('wall');let seed=11,h='';for(let i=0;i<43;i++){seed=(seed*9301+49297)%233280;const r=seed/233280;const hero=i===22;const v=hero?'0.34':(0.71+r*0.28).toFixed(2);const m=hero?'an':(r<.16?'he':'st');
+ h+=`<div class="tile ${hero?'hero':''}" style="transition-delay:${(0.3+i*0.025).toFixed(2)}s"><div class="num">${hero?'RS-042':'RS-'+(101+i*3)}<b>${v}</b></div><div class="ob">${ORB(m,46)}</div><span class="id">RS-042</span></div>`;}w.innerHTML=h;}
+let wallT=null;
+
+/* ================= 12 arc ================= */
+const XPL=`<svg class="xpl" viewBox="0 0 1400 620" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#141414" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">  <g class="parts">   <!-- 1 silicone skin -->   <ellipse cx="190" cy="330" rx="118" ry="178" transform="rotate(-8 190 330)"/>   <ellipse cx="196" cy="330" rx="82" ry="138" transform="rotate(-8 196 330)"/>   <path d="M110 250 q-10 80 6 160 M268 228 q14 90 0 196" stroke-dasharray="3 6" opacity=".6"/>   <!-- 2 caps -->   <path d="M300 300 h16 v-16 h12 v16 h16 v12 h-16 v16 h-12 v-16 h-16z"/>   <circle cx="352" cy="352" r="9"/><rect x="318" y="372" width="18" height="12" rx="3"/>   <!-- 3 front shell -->   <path d="M370 250 l70 -20 l60 120 l60 -150 l60 -10 l-10 230 q-120 60 -240 20 z"/>   <circle cx="430" cy="300" r="14"/><circle cx="600" cy="268" r="16"/>   <!-- 4 switches -->   <rect x="660" y="236" width="12" height="12"/><rect x="684" y="256" width="12" height="12"/><rect x="664" y="282" width="12" height="12"/>   <!-- 5 diffuser lid -->   <ellipse cx="800" cy="300" rx="104" ry="164" transform="rotate(-8 800 300)"/>   <ellipse cx="804" cy="300" rx="90" ry="148" transform="rotate(-8 804 300)"/>   <!-- 6 neopixel strip -->   <ellipse class="led" cx="850" cy="300" rx="98" ry="156" transform="rotate(-8 850 300)" stroke-dasharray="2 9" stroke-width="4" stroke="#9ab84a"/>   <!-- 7 PLA core -->   <ellipse cx="905" cy="300" rx="102" ry="160" transform="rotate(-8 905 300)"/>   <ellipse cx="910" cy="300" rx="84" ry="140" transform="rotate(-8 910 300)"/>   <!-- 8 FSR -->   <rect x="1000" y="232" width="14" height="40" rx="4"/><rect x="1004" y="352" width="14" height="40" rx="4"/>   <!-- 9 back shell + PTT -->   <path d="M1050 250 h120 l30 40 v110 l-40 40 h-110 l-20 -40 v-120 z"/><path d="M1205 300 l40 -16 v50 l-40 -12"/>   <!-- 10 ESP32 + motors -->   <rect x="1270" y="270" width="70" height="44" rx="4"/><path d="M1282 282 h46 M1282 294 h30"/><circle cx="1300" cy="360" r="10"/><circle cx="1330" cy="360" r="10"/>   <!-- axis -->   <path d="M60 330 L1370 300" stroke-dasharray="6 8" opacity=".35"/>  </g>  <g class="lbl" stroke="none" fill="#141414" font-family="Hanken Grotesk,system-ui,sans-serif">   <g stroke="#141414" stroke-width="1" opacity=".55"><path d="M150 160 V96"/><path d="M330 290 V470"/><path d="M500 240 V96"/><path d="M678 230 V470"/><path d="M780 140 V96"/><path d="M846 450 V540"/><path d="M930 140 V96"/><path d="M1010 392 V470"/><path d="M1120 250 V96"/><path d="M1305 372 V470"/></g>   <text x="150" y="70" font-size="17" font-weight="600" text-anchor="middle">1 Silicone skin</text><text x="150" y="88" font-size="13" fill="#6E6C66" text-anchor="middle">clear, cast</text>   <text x="350" y="536" font-size="17" font-weight="600" text-anchor="middle">2 Button caps ×4</text><text x="350" y="554" font-size="13" fill="#6E6C66" text-anchor="middle">OK · Back · Menu · pad</text>   <text x="500" y="70" font-size="17" font-weight="600" text-anchor="middle">3 Front shell</text><text x="500" y="88" font-size="13" fill="#6E6C66" text-anchor="middle">PLA</text>   <text x="678" y="496" font-size="17" font-weight="600" text-anchor="middle">4 Switches</text><text x="678" y="514" font-size="13" fill="#6E6C66" text-anchor="middle">tactile</text>   <text x="780" y="70" font-size="17" font-weight="600" text-anchor="middle">5 Diffuser</text><text x="780" y="88" font-size="13" fill="#6E6C66" text-anchor="middle">white PLA</text>   <text x="846" y="566" font-size="17" font-weight="600" text-anchor="middle">6 Light strip</text><text x="846" y="584" font-size="13" fill="#6E6C66" text-anchor="middle">NeoPixel · 92 LEDs</text>   <text x="930" y="70" font-size="17" font-weight="600" text-anchor="middle">7 Core</text><text x="930" y="88" font-size="13" fill="#6E6C66" text-anchor="middle">PLA, U-channel</text>   <text x="1010" y="496" font-size="17" font-weight="600" text-anchor="middle">8 Grip sensors ×2</text><text x="1010" y="514" font-size="13" fill="#6E6C66" text-anchor="middle">FSR</text>   <text x="1190" y="70" font-size="17" font-weight="600" text-anchor="middle">9 Back shell + talk paddle</text>   <text x="1390" y="496" font-size="17" font-weight="600" text-anchor="end">10 ESP32-S3 + motors</text><text x="1390" y="514" font-size="13" fill="#6E6C66" text-anchor="end">haptics ×2</text>  </g> </svg> `;
+document.getElementById('xplB').innerHTML=XPL;
+const orbDot=(c1,c2)=>`<i style="width:96px;height:96px;border-radius:50%;background:radial-gradient(circle,${c1} 0%,${c2} 45%,transparent 72%);display:block"></i>`;
+const ARC=[
+ [.03,'Sep','A co-pilot for dispatchers','Week 2. The first user was a dispatcher; the problem was trucks driving home empty.',
+  `<div class="ac-card" style="width:560px"><p class="micro">Return Signal · 02:18 remaining</p><p style="font:600 30px/1.2 var(--F);margin:12px 0 18px">RS-042 may leave Riverside without a next load</p><div class="ac-row"><span>Return load</span><b>6 vehicles · 29 mi to pickup</b></div><div class="ac-row"><span>Evidence</span><b>Deck fits · driver time OK · dealer pending</b></div><div class="ac-row"><span>Impact</span><b>74 empty miles avoided</b></div></div>`],
+ [.14,'Sep','User types and a journey','Week 3. Four user types. Marcus appears: an ex-driver turned remote operator.',
+  `<div class="col g24" style="width:1100px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${[['Remote operator','The Road Veteran · Marcus'],['Dispatcher','The Veteran Juggler'],['Dealer delivery','The Lot Porter'],['Fleet autonomy lead','The Pilot Champion']].map((u,i)=>`<div class="ac-card" style="${i===0?'box-shadow:inset 0 0 0 2px #141414':''}"><b style="font:600 20px var(--F)">${u[0]}</b><p class="p g">${u[1]}</p></div>`).join('')}</div>
+  <svg viewBox="0 0 1100 200" style="width:1100px;height:200px"><path d="M60 120 C 180 60, 260 70, 330 60 S 480 40, 520 60 S 640 170, 700 160 S 860 30, 1040 20" fill="none" stroke="#141414" stroke-width="2"/>${[[60,120,'Worried','Hears about it'],[330,60,'Curious','Simulator'],[520,60,'Hopeful','Decides to switch'],[700,160,'Tense','First live handoff'],[1040,20,'Proud','After the shift']].map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="8" fill="#E7F59C" stroke="#141414" stroke-width="2"/><text x="${d[0]}" y="${d[1]+34}" font-family="Hanken Grotesk, sans-serif" font-size="17" font-weight="600" text-anchor="middle">${d[2]}</text><text x="${d[0]}" y="${d[1]+54}" font-family="Hanken Grotesk, sans-serif" font-size="14" fill="#6E6C66" text-anchor="middle">${d[3]}</text>`).join('')}</svg></div>`],
+ [.28,'Oct','A mind map','The question opens up: autonomy, emotion, memory, care.',
+  `<img src="assets/mindmap.jpg" alt="Mind map" style="height:480px;mix-blend-mode:multiply">`],
+ [.40,'Oct','Worlding boards','What a 2040 fleet looks and feels like: light, material, atmosphere.',
+  `<img src="assets/moodboards.jpg" alt="Worlding boards" style="height:480px;border-radius:8px;object-fit:cover;object-position:0 70%;clip-path:inset(18% 0 0 0 round 8px);margin-top:-80px">`],
+ [.52,'Oct','Six emotions','Too many to read at a glance. Three were really actions, not doubt.',
+  `<div style="display:grid;grid-template-columns:repeat(6,170px);gap:20px">${[['Quiet','stable',' #9fb0c8','#5b6b85'],['Opening','opportunity','#d8f07a','#8aa02c'],['Clear','confirmed','#7fe0c4','#178f78'],['Fragile','uncertainty rising','#c4b2ff','#7655e6'],['Strained','constraints growing','#ffbe84','#d8752e'],['Critical','needs a person','#ff8aa6','#d1294f']].map(e=>`<div class="col g8" style="align-items:flex-start">${orbDot(e[2],e[3])}<b style="font:500 28px var(--F);margin-top:12px">${e[0]}</b><span class="p g">${e[1]}</span></div>`).join('')}</div>`],
+ [.63,'Oct','Text-heavy first screens','Every hint labelled, every dot explained. Marcus would have to read.',
+  `<img src="assets/old_text.jpg" alt="Early screen" style="height:470px;border-radius:8px">`],
+ [.74,'Nov','From the cab to the station','We mapped 30 truck controls. One question at a time needs a handful.',
+  `<div class="col g32" style="width:900px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">${[['9','kept','#CFEFDC'],['6','adapted','#FFE3C9'],['7','cut','#FFD9E8'],['8','added','#E6DEFF']].map(c=>`<div class="col g8"><p style="font:400 110px/1 var(--F)">${c[0]}</p><span class="ac-tag" style="background:${c[2]}">${c[1]}</span></div>`).join('')}</div>
+  <div class="col">${[['Steering wheel','kept','force feedback'],['Mirrors','adapted','camera views F / B / L / R'],['Clutch, engine brake','cut','not needed remotely'],['Take control · OK · I’m ready','added','new for the station']].map(r=>`<div class="ac-row"><span>${r[0]}</span><b>${r[1]} · ${r[2]}</b></div>`).join('')}</div></div>`],
+ [.85,'Nov','One operator, one handoff','The information architecture narrows to a single moment.',
+  `<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:14px;width:1300px">${[['Fleet overview','Which vehicles need attention?','Trucks sorted by mood'],['Assistance request','Why is a person needed?','Reason first · 2–3 options'],['Remote intervention','Make and authorise a safe decision','Live cameras · verification'],['Operator readiness','Can he take it now?','Quick check-in · not ready'],['Handoff','Pass it on without losing context','Backup operator · summary'],['After','Confirm, and improve next time','Event log · corrections']].map((c,i)=>`<div class="ac-card col g8" style="${i===1||i===2?'box-shadow:inset 0 0 0 2px #141414':''}"><b style="font:600 19px/1.2 var(--F)">${c[0]}</b><span class="p" style="font-size:16px">${c[1]}</span><span class="sm g">${c[2]}</span></div>`).join('')}</div>`],
+ [.96,'Dec','Three moods, one wheel, one console','RS-W1, exploded: ten parts, one soft wheel.',
+  `<div style="width:1200px">${XPL}</div>`]];
+{const svg=document.getElementById('arc'),W=1792,cy=110;const hw=x=>{const k=[[0,10],[.14,22],[.3,70],[.46,96],[.6,88],[.74,52],[.86,24],[1,10]];for(let i=1;i<k.length;i++)if(x<=k[i][0]){const a=k[i-1],b=k[i],u=(x-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return a[1]+(b[1]-a[1])*e}return 10};
+ let top='',bot='';for(let i=0;i<=120;i++){const x=i/120;top+=`${i?'L':'M'}${(x*W).toFixed(1)} ${(cy-hw(x)).toFixed(1)} `;}for(let i=120;i>=0;i--){const x=i/120;bot+=`L${(x*W).toFixed(1)} ${(cy+hw(x)).toFixed(1)} `;}
+ let g=`<path class="lens" d="${top}${bot}Z"/><line class="ax" x1="0" y1="${cy}" x2="${W}" y2="${cy}"/>`;
+ ARC.forEach((a,i)=>{g+=`<g class="pt" data-i="${i}" tabindex="0" role="button" aria-label="${a[2]}"><circle cx="${a[0]*W}" cy="${cy}" r="11"/><text x="${a[0]*W}" y="${cy+44}">${a[1]}</text><rect x="${a[0]*W-40}" y="${cy-40}" width="80" height="100" fill="transparent"/></g>`});
+ svg.innerHTML=g;const card=document.getElementById('arcCard');
+ card.innerHTML='<div id="arcHint"><p style="font:400 120px/1 var(--F);color:rgba(20,20,20,.08);letter-spacing:-.03em">September → December</p></div>'+ARC.map((a,i)=>`<div class="acard" data-i="${i}"><div class="col g16 ac-t"><p class="micro">${a[1]}</p><b>${a[2]}</b><p>${a[3]}</p></div><div class="ac-v">${a[4]}</div></div>`).join('');
+ const show=i=>{svg.querySelectorAll('.pt').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));card.querySelectorAll('.acard').forEach(c=>c.classList.toggle('on',+c.dataset.i===i));document.getElementById('arcHint').style.opacity=i<0?1:0};
+ svg.querySelectorAll('.pt').forEach(p=>{p.addEventListener('mouseenter',()=>show(+p.dataset.i));p.addEventListener('focus',()=>show(+p.dataset.i));p.addEventListener('click',e=>{e.stopPropagation();show(+p.dataset.i)})});
+ window.__arcShow=show;}
+
+/* ================= 13–15 ================= */
+const DEC=[
+ {id:'s13',n:'13',q:'How should a truck show its mood?',
+  res:[['Show doubt, don’t hide it.','A symbol showing how unsure the car was improved cooperation and trust (Beller et al., 2013).'],['A few light states, at the edge.','A four-stage ambient light improved takeovers without adding workload (Figalová et al., 2022).'],['Hue is which, speed is how much.','On a robot, colour carried the kind of emotion; the rate of change carried its intensity (Ghafurian et al., 2022).']],photo:['figalova_photo.jpg','Figalová et al. 2022: the four-stage light strip under the windshield, in a driving simulator.'],
+  tried:[['x','Text labels on screen','Makes Marcus read every truck.','old_text.jpg'],['x','Six emotions','Three were actions, not doubt.','old_sixmoods.jpg'],['x','Pastel “wellness” palette','Critique: looked like a pharma ad.','old_pastel.jpg'],['x','Traffic-light red','Red reads as an alarm.'],['x','Glow in two corners','Fought with the interface.']],
+  pick:'3 moods, one light language.',extra:'<div style="display:flex;gap:18px">'+ORB('st',84)+ORB('he',84)+ORB('an',84)+'</div>',
+  why:[['Three moods, plus No signal','Four light states, as in Figalová. Each mood answers who acts: AI, AI with him watching, or a person.'],['At the edge, not in the centre','A peripheral light kept drivers’ eyes on the road and lowered workload (Kunze et al.).'],['Steady leans turquoise','Mercedes uses turquoise for “driving itself” (SAE J3134).'],['Raspberry, not red','Traffic-light red implies alarm and blame. Anxious is a request.'],['A word and a pulse too','Colour–emotion links are mostly shared, not fully (Jonauskaite et al., 2020). Never colour alone.']],
+  src:'Beller, Heesen & Vollrath 2013 · Figalová et al. 2022 · Ghafurian et al. 2022 · Kunze et al. · Mercedes-Benz DRIVE PILOT, SAE J3134 · Jonauskaite et al. 2020 · RESEARCH page, sections 09–11, 25'},
+ {id:'s15',n:'14',q:'How do we know Marcus is ready?',
+  res:[['Remote operators start behind.','They need longer to build a picture of the scene than a driver in the cab (Mutzenich et al., 2021).'],['Consumer EEG is noisy.','A Muse 2 matches lab gear on some tasks, not on workload (Sensors 2021).'],['Brains don’t transfer.','EEG models trained on one person or task fail on another (Angkan et al., 2025).']],
+  tried:[['x','No check at all','Control could land on someone who isn’t ready.'],['x','An “I am ready” button','Easy to click through without thinking.','old_ready.jpg'],['x','All-day monitoring','It’s about the handoff, not watching him.'],['x','Headset changes the truck','The human signal must never steer it.']],
+  pick:'A check-in at each handoff.',extra:'<div class="shift"><p class="micro" style="color:#141414">His shift</p><div class="sbar">'+[14,31,52,77].map(x=>'<i style="left:'+x+'%"></i>').join('')+'</div><div style="display:flex;justify-content:space-between" class="p"><span>08:00</span><span>check-ins only when a truck hands over</span><span>16:00</span></div></div>',
+  why:[['Only at the handoff','That is when control changes hands. The rest of the shift is his.'],['Against his own baseline','Because brains don’t transfer, 60 calm seconds come first.'],['Two signals must agree','A noisy headset: one blink shouldn’t change his screen.'],['His OK decides','The headset shapes how he is asked, never what he decides.']],
+  src:'Mutzenich et al. 2021 (remote operators) · consumer EEG reviews, Sensors 2021 · Angkan et al. 2025 · RESEARCH page, sections 05, 07, 12'},
+ {id:'s14',n:'15',q:'How should Marcus answer a truck?',
+  res:[['People advise; vehicles drive.','Today’s remote helpers give advice; the vehicle stays in control (Waymo, 2024).'],['Touchscreens distract.','In a simulator, multi-press touchscreen tasks hurt driving and added distraction (TRB study).'],['Friction can be a feature.','A deliberate step cut over-reliance on AI advice (Buçinca et al., 2021).']],
+  tried:[['x','Remote driving with pedals','Video lag is risky at highway speed.'],['x','Air gestures','Nothing to feel, and arms tire.'],['x','Mouse and cards','Slow, and his eyes leave the road.','old_cards.jpg'],['x','A copy of the truck cab','30 controls for one question at a time.','old_cab.jpg'],['x','Ring shows the truck’s mood','Repeats the screen.']],
+  pick:'A soft wheel, a few real buttons.',extra:'<img src="assets/wheel_lit.png" alt="RS-W1 wheel, ring lit" style="height:200px;display:block;filter:drop-shadow(0 18px 24px rgba(0,0,0,.18))">',
+  why:[['A wheel','Holding one already means “this vehicle is mine.”'],['A few buttons, each its own shape','Convex OK, concave Back. Found by touch, eyes stay on the screen.'],['Hold OK for 2 s','The safe answer is a deliberate one, and he can still let go.'],['A ring in his colour','It shows his own action. The truck’s mood is already on screen.']],
+  src:'Waymo, “Fleet response”, May 2024 · TRB simulator study, touchscreen vs physical controls · Buçinca, Malaya & Gajos, CSCW 2021 · RESEARCH board, Nov 2026'}];
+DEC.forEach((d,n)=>{const el=document.getElementById(d.id);
+ el.innerHTML=`<div class="dwrap"><div class="dl">
+  <div class="folio"><span>${d.n}</span><span>Behind it · decision ${n+1} of 3</span></div>
+  <div class="col grow" style="gap:48px;padding-top:56px">
+   <h2 class="t2 rv d1"><span class="hl">${d.q}</span></h2>
+   <div class="col g16 rv d2"><p class="micro">What research showed</p><div class="dres" style="--n:${d.res.length}">${d.res.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>${d.photo?`<figure class="rph"><img src="assets/${d.photo[0]}" alt=""><figcaption>${d.photo[1]}</figcaption></figure>`:''}</div>
+   <div class="col g16"><p class="micro rv d3">What we tried, and dropped</p><div class="ddrop">${d.tried.map(([k,a,b,img],i)=>{const t=(1.4+i*.45).toFixed(2);return `<p class="opt" title="${b}" style="transition-delay:${t}s" ${img?`data-img="assets/${img}" data-cap="${a} · ${b}"`:''}><span style="transition-delay:${t}s">${a}</span></p>`}).join('')}</div></div>
+  </div>
+  <p class="foot">${d.src}</p></div>
+  <div class="dpanel rv d5"><p class="micro" style="color:#141414">What we kept</p><h3>${d.pick}</h3><div>${d.extra}</div>
+   <div class="col" style="margin-top:24px"><p class="micro" style="color:#141414;margin-bottom:6px">Why it survived</p>${d.why.map(([a,b])=>`<div class="why3"><b>${a}</b><span>${b}</span></div>`).join('')}</div></div></div>`;});
+const peek=document.getElementById('peek');
+document.querySelectorAll('[data-img]').forEach(o=>{o.addEventListener('mouseenter',()=>{peek.querySelector('img').src=o.dataset.img;peek.querySelector('p').textContent='What it looked like · '+o.dataset.cap;peek.style.opacity=1});
+ o.addEventListener('mouseleave',()=>peek.style.opacity=0);});
+
+/* ================= frame loop ================= */
+function loop(now){requestAnimationFrame(loop);const id=S[cur]&&S[cur].id;
+ if(id==='s03')memTick(now);if(id==='s09')tick09();}
+requestAnimationFrame(loop);
+
+function countUp(sl){sl.querySelectorAll('[data-count]').forEach(e=>{const n=+e.dataset.count,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-Math.pow(1-p,3)));e.textContent=v.toLocaleString('en-US');if(p<1)requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),600);});}
+function enter(sl){sl.querySelectorAll('video.bg').forEach(v=>{v.pause();if(v.dataset.v==='seg'){const to=+v.dataset.to;v.ontimeupdate=()=>{if(v.currentTime>=to)v.pause()};startAt(v,+v.dataset.from);}else v.play().catch(()=>{});});
+ const id=sl.id;
+ if(id==='s03'){memT0=performance.now();memCls='';bars(true);}
+ if(id==='s04'){const w=document.getElementById('wall'),cap=document.getElementById('wallCap');w.classList.remove('moods');cap.textContent='43 readouts have to be read one by one.';clearTimeout(wallT);wallT=setTimeout(()=>{w.classList.add('moods');cap.textContent='43 moods can be felt at a glance. One needs a person.'},3200);}
+ if(id==='s07')run07();
+ if(id==='s08'){send('08',{cmd:'preview'});anatRun();}
+ if(id==='s09'){b09='';last09='';sel09=-1;send('09',{cmd:'set',ph:'propose',sel:0});try{wv.currentTime=0}catch(e){}wv.play().catch(()=>{});}
+ if(id==='s10')run10();
+ if(id==='s10a')runLoop();
+ if(id==='sb1')send('b1',{cmd:'menu'});
+ if(id==='s12')window.__arcShow(-1);
+ countUp(sl);}
+function leave(sl){sl.querySelectorAll('video').forEach(v=>v.pause());const id=sl.id;
+ if(id==='s03')bars(false);if(id==='s04')clearTimeout(wallT);if(id==='s07')clearInterval(m07);
+ if(['s07','s08','s09','s10','sb1'].includes(id))send(id.slice(1),{cmd:'stop'});if(id==='s10')clr10();if(id==='s10a')clearInterval(lp);if(id==='s08')clearInterval(anT);peek.style.opacity=0;}
+
+const notes=document.getElementById('notes'),count=document.getElementById('count');
+function show(i){i=Math.max(0,Math.min(S.length-1,i));if(S[cur]&&cur!==i){S[cur].classList.remove('on');leave(S[cur]);}cur=i;const sl=S[cur];
+ sl.classList.remove('on');void sl.offsetWidth;sl.classList.add('on');enter(sl);count.textContent=`${cur+1} / ${S.length}`;
+ notes.innerHTML=`<b>SCRIPT · ${sl.dataset.t||''}</b>${sl.dataset.dir?`<i>${sl.dataset.dir}</i>`:''}<div>${sl.dataset.say||''}</div>`;
+ if(location.hash!=='#'+sl.id)history.replaceState(null,'','#'+sl.id);}
+document.getElementById('next').onclick=()=>show(cur+1);document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('nbtn').onclick=()=>notes.classList.toggle('open');
+document.getElementById('home').onclick=()=>show(0);
+const jump=document.getElementById('jump'),jlist=document.getElementById('jlist');
+function toggleJump(){if(jump.hidden){jlist.innerHTML=S.map((s,i)=>{const t=(s.querySelector('h1,h2')||{}).textContent||s.id;return `<button data-i="${i}" class="${i===cur?'on':''}"><b>${i+1}${s.id==='sb1'?' · backup':''}</b>${t.trim().slice(0,48)}</button>`}).join('');jump.hidden=false;}else jump.hidden=true;}
+document.getElementById('count').onclick=e=>{e.stopPropagation();toggleJump();};
+jlist.onclick=e=>{const b=e.target.closest('button');if(b){jump.hidden=true;show(+b.dataset.i);}};jump.onclick=e=>{if(e.target===jump)jump.hidden=true;};
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1);}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}else if(e.key==='n'||e.key==='N'){notes.classList.toggle('open');}else if(e.key==='Home'||e.key==='r'||e.key==='R')show(0);else if(e.key==='g'||e.key==='G'){toggleJump();}else if(e.key==='Escape'){document.getElementById('jump').hidden=true;}else if(e.key==='End')show(S.length-1);});
+
+/* swipe or tap to change slides (phones, tablets) */
+{let x0=null,y0=null,t0=0;
+ addEventListener('touchstart',e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();},{passive:true});
+ addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;x0=null;
+  if(e.target.closest('#ui,#jump'))return;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){show(cur+(dx<0?1:-1));return;}
+  if(Math.abs(dx)<10&&Math.abs(dy)<10&&dt<400&&!e.target.closest('#notes')){const w=innerWidth;if(t.clientX>w*.6)show(cur+1);else if(t.clientX<w*.4)show(cur-1);}
+ },{passive:true});}
+addEventListener('hashchange',()=>{const i=S.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur)show(i);});
+S.forEach((s,i)=>{const f=s.querySelector('.folio span');if(f&&/^\d+$/.test(f.textContent.trim()))f.textContent=String(i+1).padStart(2,'0');});
+const start=S.findIndex(s=>'#'+s.id===location.hash);show(start>=0?start:0);
+}
+</script>
+</body>
+</html>
